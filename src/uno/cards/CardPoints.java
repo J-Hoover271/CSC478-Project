@@ -2,7 +2,14 @@ package uno.cards;
 
 import java.util.Map;
 
+/**
+ * The scoring table: how many points each card value is worth.
+ * <p>
+ * Number cards are worth their face value, action cards 20, and wild cards 50.
+ * This is a single-instance enum; use {@link #INSTANCE}.
+ */
 public enum CardPoints {
+    /** The only instance. */
     INSTANCE;
 
     private final Map<CardValue, Integer> pointValues = Map.ofEntries(
@@ -23,8 +30,14 @@ public enum CardPoints {
             Map.entry(CardValue.WILD_DRAW_FOUR, 50)
     );
 
+    /**
+     * Looks up a card's point value.
+     *
+     * @param card the card to score; may be {@code null}
+     * @return the card's points, or {@code 0} if {@code card} is {@code null}
+     */
     public int getPoints(Card card) {
-        if(card == null) {
+        if (card == null) {
             return 0;
         }
         return pointValues.get(card.getValue());

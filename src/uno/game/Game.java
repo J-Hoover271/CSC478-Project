@@ -1,33 +1,306 @@
 package uno.game;
 
+import uno.cards.Card;
+import uno.cards.CardColor;
+import uno.player.AIPlayer;
 import uno.player.Player;
 import uno.rules.MoveValidator;
 import uno.rules.ScoreBoard;
 
+import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A whole game of UNO: a series of {@link Round}s played until someone reaches
+ * {@link ScoreBoard#TARGET_SCORE}.
+ * <p>
+ * <b>This is the class the Controller calls.</b> The action methods ({@link #playCard},
+ * {@link #drawCard}, {@link #pass}, {@link #chooseColor}, {@link #takeAITurn}) pass the move to the
+ * current round, then notify every registered {@link GameListener}:
+ * <ul>
+ *   <li>{@link GameListener#onStateChanged()} after every action that succeeds;</li>
+ *   <li>{@link GameListener#onRoundOver(Player, int)} when a round ends, after the scores are updated;</li>
+ *   <li>{@link GameListener#onGameOver(Player)} when the round winner has reached the target score.</li>
+ * </ul>
+ * If an action throws, the game is not changed and no listener is called.
+ * <p>
+ * Typical use: create the game, call {@link #addListener}, then call {@link #start()}.
+ */
 public class Game {
     private final List<Player> players;
     private final ScoreBoard scoreBoard;
     private final MoveValidator moveValidator;
+    private final List<GameListener> gameListeners = new ArrayList<>();
     private Round currentRound;
 
+    /**
+     * Creates a game with a new {@link ScoreBoard} and {@link MoveValidator}.
+     * No round starts until {@link #start()} is called.
+     *
+     * @param players 2 to 4 players in seating order
+     * @throws IllegalArgumentException if there are fewer than 2 or more than 4 players
+     */
+    public Game(List<Player> players) {
+        this(players, new ScoreBoard(), new MoveValidator());
+    }
+
+    /**
+     * Creates a game that uses the given score board and validator.
+     * No round starts until {@link #start()} is called.
+     *
+     * @param players       2 to 4 players in seating order
+     * @param scoreBoard    the score board to record points on
+     * @param moveValidator the rules used to decide which cards are legal
+     * @throws IllegalArgumentException if there are fewer than 2 or more than 4 players
+     */
     public Game(List<Player> players, ScoreBoard scoreBoard, MoveValidator moveValidator) {
+        if (players.size() < 2 || players.size() > 4) {
+            throw new IllegalArgumentException("2-4 players required.");
+        }
         this.players = List.copyOf(players);
-        this.scoreBoard = new ScoreBoard();
-        this.moveValidator = new MoveValidator();
-        startNextRound();
+        this.scoreBoard = scoreBoard;
+        this.moveValidator = moveValidator;
     }
 
-    public void startNextRound() {
+    /**
+     * Registers a listener to be told about changes. Register before calling {@link #start()},
+     * or the first notification will be missed.
+     *
+     * @param listener the listener to add
+     */
+    public void addListener(GameListener listener) {
+        gameListeners.add(listener);
+    }
+
+    /**
+     * Stops notifying a listener.
+     *
+     * @param listener the listener to remove
+     */
+    public void removeListener(GameListener listener) {
+        gameListeners.remove(listener);
+    }
+
+    /**
+     * Deals a new round (the scores are kept) and fires {@link GameListener#onStateChanged()}.
+     */
+    public void start() {
         currentRound = new Round(players, moveValidator);
+        fireStateChanged();
     }
 
-    public void endRound() {
-
+    /**
+     * Starts the next round once the current one has ended.
+     *
+     * @throws IllegalStateException if no round has finished yet, a round is still in progress,
+     *                               or the game is already over
+     */
+    public void startNextRound() {
+        if (!isRoundOver() || isGameOver()) {
+            throw new IllegalStateException("Round still in progress or game is over.");
+        }
+        start();
     }
 
+    /**
+     * Sets every score back to zero and starts a fresh round ("Play again").
+     */
+    public void newGame() {
+        scoreBoard.resetScores();
+        start();
+    }
+
+    /**
+     * The current player plays a card. See {@link Round#playCard(Card)}.
+     *
+     * @param card a card from the current player's hand
+     * @throws IllegalStateException    if no round has started or the phase does not allow playing
+     * @throws IllegalArgumentException if the card can't be played
+     */
+    public void playCard(Card card) {
+        requireRound();
+        currentRound.playCard(card);
+        afterAction();
+    }
+
+    /**
+     * The current player draws a card. See {@link Round#drawCard()}.
+     *
+     * @throws IllegalStateException if no round has started or the phase does not allow drawing
+     */
+    public void drawCard() {
+        requireRound();
+        currentRound.drawCard();
+        afterAction();
+    }
+
+    /**
+     * The current player keeps the card they just drew. See {@link Round#pass()}.
+     *
+     * @throws IllegalStateException if no round has started or the phase is not {@link RoundPhase#DRAWN_CARD}
+     */
+    public void pass() {
+        requireRound();
+        currentRound.pass();
+        afterAction();
+    }
+
+    /**
+     * The current player chooses the color after playing a wild. See {@link Round#chooseColor(CardColor)}.
+     *
+     * @param color the color to switch to; one of {@link CardColor#COLORS}
+     * @throws IllegalStateException    if no round has started or the phase is not {@link RoundPhase#CHOOSING_COLOR}
+     * @throws IllegalArgumentException if {@code color} is {@code null} or {@link CardColor#NONE}
+     */
+    public void chooseColor(CardColor color) {
+        requireRound();
+        currentRound.chooseColor(color);
+        afterAction();
+    }
+
+    /**
+     * Plays one complete turn for the current player, who must be an {@link AIPlayer}:
+     * <ol>
+     *   <li>play the card {@link AIPlayer#chooseCard} picks, or draw if nothing is playable;</li>
+     *   <li>if the drawn card is playable, play it or pass ({@link AIPlayer#shouldPlayDrawnCard});</li>
+     *   <li>if a wild was played, choose a color ({@link AIPlayer#chooseWildColor}).</li>
+     * </ol>
+     * Listeners are notified once, at the end of the turn. The Controller decides when to call this,
+     * for example after a short delay so the human can follow the moves.
+     *
+     * @throws IllegalStateException if no round has started, the round is over, or the current player is human
+     */
+    public void takeAITurn() {
+        requireRound();
+        Player player = currentRound.getCurrentPlayer();
+        if (player.isHuman() || isRoundOver()) {
+            throw new IllegalStateException("Not an AI player or round is over");
+        }
+        AIPlayer ai = (AIPlayer) player;
+        if (currentRound.getPhase() == RoundPhase.AWAITING_PLAY) {
+            Card choice = ai.chooseCard(currentRound.getPlayableCards());
+            if (choice != null) {
+                currentRound.playCard(choice);
+            } else {
+                currentRound.drawCard();
+            }
+        }
+        if (currentRound.getPhase() == RoundPhase.DRAWN_CARD) {
+            Card drawn = currentRound.getDrawnCard();
+            if (ai.shouldPlayDrawnCard(drawn)) {
+                currentRound.playCard(drawn);
+            } else {
+                currentRound.pass();
+            }
+        }
+
+        if (currentRound.getPhase() == RoundPhase.CHOOSING_COLOR) {
+            currentRound.chooseColor(ai.chooseWildColor());
+        }
+
+        afterAction();
+    }
+
+    /**
+     * Returns the round in progress (or the one that just ended), or {@code null} before {@link #start()}.
+     *
+     * @return the round in progress (or the one that just ended), or {@code null} before {@link #start()}
+     */
     public Round getCurrentRound() {
         return currentRound;
+    }
+
+    /**
+     * Returns the players in seating order (read-only).
+     *
+     * @return the players in seating order (read-only)
+     */
+    public List<Player> getPlayers() {
+        return players;
+    }
+
+    /**
+     * Returns the score board holding every player's total score.
+     *
+     * @return the score board holding every player's total score
+     */
+    public ScoreBoard getScoreBoard() {
+        return scoreBoard;
+    }
+
+    /**
+     * Returns the first human player in seating order, or {@code null} if every player is an AI.
+     *
+     * @return the first human player in seating order, or {@code null} if every player is an AI
+     */
+    public Player getHumanPlayer() {
+        for (Player player : players) {
+            if (player.isHuman()) {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Returns {@code true} if a round has started and has reached {@link RoundPhase#ROUND_OVER}.
+     *
+     * @return {@code true} if a round has started and has reached {@link RoundPhase#ROUND_OVER}
+     */
+    public boolean isRoundOver() {
+        return currentRound != null && currentRound.getPhase() == RoundPhase.ROUND_OVER;
+    }
+
+    /**
+     * Returns {@code true} once a player has reached {@link ScoreBoard#TARGET_SCORE}.
+     *
+     * @return {@code true} once a player has reached {@link ScoreBoard#TARGET_SCORE}
+     */
+    public boolean isGameOver() {
+        return scoreBoard.hasWinner();
+    }
+
+    /**
+     * Returns the player who won the game, or {@code null} if the game is not over.
+     *
+     * @return the player who won the game, or {@code null} if the game is not over
+     */
+    public Player getWinner() {
+        return scoreBoard.getWinner();
+    }
+
+    private void afterAction() {
+        if (currentRound.getPhase() == RoundPhase.ROUND_OVER) {
+            endRound();
+        } else {
+            fireStateChanged();
+        }
+    }
+
+    // Order: redraw the final position, record the score, announce the round, then the game if won.
+    private void endRound() {
+        fireStateChanged();
+        Player winner = currentRound.getWinner();
+        int points = scoreBoard.addPoints(winner, players);
+        for (GameListener listener : gameListeners) {
+            listener.onRoundOver(winner, points);
+        }
+        if (scoreBoard.hasWinner()) {
+            for (GameListener listener : gameListeners) {
+                listener.onGameOver(scoreBoard.getWinner());
+            }
+        }
+    }
+
+    private void requireRound() {
+        if (currentRound == null) {
+            throw new IllegalStateException("Round hasn't been started yet.");
+        }
+    }
+
+    private void fireStateChanged() {
+        for (GameListener listener : gameListeners) {
+            listener.onStateChanged();
+        }
     }
 }

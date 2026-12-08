@@ -21,7 +21,7 @@ A 2–4 player desktop version of the card game UNO, written in Java. You play a
 | Starting hand | 10 cards each |
 | Winning score | 500 points |
 
-**Playing a turn.** On your turn, play a card that matches the top card of the discard pile by color or by number/symbol, or play a Wild card. If you can't play, you must draw cards until you pick up one you can play.
+**Playing a turn.** On your turn, play a card that matches the top card of the discard pile by color or by number/symbol, or play a Wild card. If you can't (or don't want to) play, draw one card: if it can be played you may play it or keep it, otherwise your turn ends.
 
 **Rounds.** A round ends as soon as a player discards their last card. Every other player's remaining cards are given to the winner and counted as points. Rounds continue until a player reaches 500 points.
 
@@ -70,7 +70,9 @@ Requires the same JDK version listed above.
 
 ## Testing
 
-Unit tests cover the deck, move legality checks, and scoring. To run them in IntelliJ, right-click the test source folder and choose **Run 'All Tests'**.
+JUnit 5 tests live in the `test/` folder, which mirrors the packages in `src/`. They cover the cards, deck, hands, discard pile, move legality, scoring, the AI's choices, turn order, every round phase, and complete AI-only games.
+
+To run them in IntelliJ, right-click the `test` folder and choose **Run 'All Tests'**. The module file marks `test/` as a test source root and uses the shared `junit.jupiter` (5.11.4) library in `.idea/libraries/`. If IntelliJ reports the library as missing, open **File → Project Structure → Libraries** and let it download, or right-click `test` → **Mark Directory as → Test Sources Root** and accept the "Add JUnit 5 to classpath" fix.
 
 ## Project Scope
 

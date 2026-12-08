@@ -1,5 +1,5 @@
-@startuml TurnPhase
-title Round turn flow (TurnPhase)
+@startuml RoundPhase
+title Round turn flow (RoundPhase)
 
 hide empty description
 

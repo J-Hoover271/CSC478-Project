@@ -1,32 +1,81 @@
 package uno.app;
 
+import uno.cards.Card;
+import uno.cards.CardColor;
+import uno.game.Game;
+import uno.game.GameListener;
 import uno.game.Round;
-import uno.model.Deck;
-import uno.model.DiscardPile;
-import uno.model.Hand;
-import uno.player.HumanPlayer;
+import uno.game.RoundPhase;
+import uno.player.AIPlayer;
 import uno.player.Player;
-import uno.rules.MoveValidator;
 
-import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Console smoke test for the model: plays one round between a "human" (played automatically here)
+ * and two AI players, printing each turn. The JavaFX user interface will replace this class.
+ */
 public class main {
-    static void main(String[] args) {
-        Player p1 = new HumanPlayer("p1");
-        Player p2 = new HumanPlayer("p2");
-        Player p3 = new HumanPlayer("p3");
-        Player p4 = new HumanPlayer("p4");
-        MoveValidator moveValidator = new MoveValidator();
+    private main() {
+    }
+    /**
+     * Runs one round in the console.
+     *
+     * @param args unused
+     */
+    public static void main(String[] args) {
+        Player you = new Player("You");
+        List<Player> players = List.of(you, new AIPlayer("AI 1"), new AIPlayer("AI 2"));
+        Game game = new Game(players);
 
-        List<Player> players = new ArrayList<Player>();
-        players.add(p1);
-        players.add(p2);
-        players.add(p3);
-        players.add(p4);
+        game.addListener(new GameListener() {
+            @Override
+            public void onStateChanged() {
+                Round round = game.getCurrentRound();
+                System.out.printf("Top: %-10s Active: %-7s Deck: %3d | Next up: %s (%d cards)%n",
+                        round.getTopCard(), round.getActiveColor(), round.getDeckSize(),
+                        round.getCurrentPlayer(), round.getCurrentPlayer().getHand().size());
+            }
 
-        Round round = new Round(players, moveValidator);
+            @Override
+            public void onRoundOver(Player winner, int pointsWon) {
+                System.out.println(winner + " wins the round and scores " + pointsWon + " points.");
+            }
 
+            @Override
+            public void onGameOver(Player winner) {
+                System.out.println(winner + " wins the game!");
+            }
+        });
 
+        game.start();
+        int turns = 0;
+        while (!game.isRoundOver() && turns++ < 10_000) {
+            if (game.getCurrentRound().getCurrentPlayer().isHuman()) {
+                playHumanTurnAutomatically(game);
+            } else {
+                game.takeAITurn();
+            }
+        }
+        for (Player player : players) {
+            System.out.println(player + ": " + game.getScoreBoard().getScore(player) + " points");
+        }
+    }
+
+    // Stands in for the user interface: play the first playable card, otherwise draw.
+    private static void playHumanTurnAutomatically(Game game) {
+        Round round = game.getCurrentRound();
+        List<Card> playable = round.getPlayableCards();
+        if (playable.isEmpty()) {
+            game.drawCard();
+        } else {
+            game.playCard(playable.get(0));
+        }
+        if (round.getPhase() == RoundPhase.DRAWN_CARD) {
+            game.playCard(round.getDrawnCard());
+        }
+        if (round.getPhase() == RoundPhase.CHOOSING_COLOR) {
+            game.chooseColor(CardColor.RED);
+        }
     }
 }

@@ -110,29 +110,33 @@ package "uno.model" {
         -deck : List<Card>
 
         +Deck()
+        +Deck(cards : List<Card>)
         +shuffle() : void
         +draw() : Card
         +isEmpty() : boolean
         +restock(cards : List<Card>) : void
+        +size() : int
     }
     class DiscardPile {
         -discardPile : List<Card>
+        -topCard : Card
         -activeColor : CardColor
 
         +DiscardPile(deck : Deck)
         +place(card : Card) : void
+        +getDiscardPile() : List<Card>
         +getTopCard() : Card
         +getActiveColor() : CardColor
         +setActiveColor(color : CardColor) : void
         +refillDeck() : List<Card>
     }
     class Hand {
-        -hand : ArrayList<Card>
+        -hand : List<Card>
 
         +Hand()
         +add(card : Card) : void
         +remove(card : Card) : void
-        +getHand() : ArrayList<Card>
+        +getCards() : List<Card>
         +getTotalPoints() : int
         +size() : int
         +isEmpty() : boolean
@@ -145,41 +149,43 @@ package "uno.model" {
 }
 
 package "uno.player" {
-    abstract class Player {
-        #name : String
-        #hand : Hand
+    class Player {
+        -name : String
+        -hand : Hand
 
         +Player(name : String)
         +getName() : String
         +getHand() : Hand
-        {abstract} +isHuman() : boolean
-    }
-    class HumanPlayer {
-        {abstract} +isHuman() : boolean
+        +isHuman() : boolean
     }
     class AIPlayer {
-        {abstract} +isHuman() : boolean
+        +AIPlayer(name : String)
+        +isHuman() : boolean
+        +chooseCard(playableCards : List<Card>) : Card
+        +chooseWildColor() : CardColor
+        +shouldPlayDrawnCard(drawnCard : Card) : boolean
     }
 
-        Player <|-right- HumanPlayer
         Player <|-left- AIPlayer
 
         Player *-left- Hand
 }
 
 package "uno.rules" {
-    class Scoreboard {
-        - {static} TARGET_SCORE : int = 500
+    class ScoreBoard {
+        + {static} TARGET_SCORE : int = 500
         - scores : Map<Player, Integer>
 
         + addPoints(winner : Player, players : List<Player>) : int
         + getScore(player : Player) : int
         + hasWinner() : boolean
         + getWinner() : Player
+        + resetScores() : void
     }
     class MoveValidator {
-        +isLegalPlay(card : Card, color : CardColor) : boolean
-        +hasPlayableCard(hand : Hand, top : Card, color : CardColor) : boolean
+        +isLegalPlay(card : Card, topCard : Card, activeColor : CardColor) : boolean
+        +hasPlayableCard(hand : Hand, top : Card, activeColor : CardColor) : boolean
+        +getPlayableCards(hand : Hand, top : Card, activeColor : CardColor) : List<Card>
     }
 }
 
@@ -189,11 +195,38 @@ package "uno.game" {
         COUNTER_CLOCKWISE
     }
 
+    interface GameListener {
+        +onStateChanged() : void
+        +onRoundOver(winner : Player, pointsWon : int) : void
+        +onGameOver(winner : Player) : void
+    }
+
     class Game {
         -players : List<Player>
-        -scoreBoard : Scoreboard
-        -validator : MoveValidator
+        -scoreBoard : ScoreBoard
+        -moveValidator : MoveValidator
+        -gameListeners : List<GameListener>
         -currentRound : Round
+
+        +Game(players : List<Player>)
+        +Game(players : List<Player>, scoreBoard : ScoreBoard, moveValidator : MoveValidator)
+        +addListener(listener : GameListener) : void
+        +removeListener(listener : GameListener) : void
+        +start() : void
+        +startNextRound() : void
+        +newGame() : void
+        +playCard(card : Card) : void
+        +drawCard() : void
+        +pass() : void
+        +chooseColor(color : CardColor) : void
+        +takeAITurn() : void
+        +getCurrentRound() : Round
+        +getPlayers() : List<Player>
+        +getScoreBoard() : ScoreBoard
+        +getHumanPlayer() : Player
+        +isRoundOver() : boolean
+        +isGameOver() : boolean
+        +getWinner() : Player
     }
     enum RoundPhase {
         AWAITING_PLAY
@@ -220,19 +253,30 @@ package "uno.game" {
     }
 
     class Round {
+        + {static} HAND_SIZE : int = 10
         -players : List<Player>
         -deck : Deck
         -discardPile : DiscardPile
         -moveValidator : MoveValidator
         -turnManager : TurnManager
+        -winner : Player
         -phase : RoundPhase
         -drawnCard : Card
         -pendingWild : Card
 
         +Round(players : List<Player>, validator : MoveValidator)
+        ~Round(players : List<Player>, validator : MoveValidator, deck : Deck)
         +getPhase() : RoundPhase
         +getCurrentPlayer() : Player
         +getDirection() : Direction
+        +getTopCard() : Card
+        +getActiveColor() : CardColor
+        +getDeckSize() : int
+        +getPlayers() : List<Player>
+        +getDrawnCard() : Card
+        +getWinner() : Player
+        +isPlayable(card : Card) : boolean
+        +getPlayableCards() : List<Card>
         +playCard(card : Card) : void
         +drawCard() : void
         +pass() : void
@@ -243,9 +287,10 @@ package "uno.game" {
     }
 
         Game *-- Round
-        Game *-right- Scoreboard
+        Game *-right- ScoreBoard
         Game *-- Player
         Game -right-> MoveValidator
+        Game --> GameListener : notifies
 
 
         Round *-- Deck
