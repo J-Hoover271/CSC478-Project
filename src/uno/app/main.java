@@ -87,9 +87,12 @@ public class main extends Application {
             rulesInfo.setTitle("Rules");
             rulesInfo.setHeaderText("The Rules to UNO");
 
-            //Need to add the rest of game rules!!!!
             rulesInfo.setContentText(
-                    "1. Each player receives 10 cards."
+                    "1. 108-card deck, 2 - 4 players, 10 cards dealt per hand.\n\n" +
+                            "2. If a player can’t play a card, they must draw until they pick up a card that they can play.\n\n" +
+                            "3. Once a player discards their last card, the round ends, all other players give their remaining cards to the winner, which are then counted.\n\n" +
+                            "4. Game ends once a player reaches 500 points. \n\n" +
+                            "5. The values of cards is as follows: Numbered card (0-9): Face value, Draw Two/Skip/Revers: 20 points each, Wild/Wild Draw Four: 50 points each"
             );
 
             rulesInfo.showAndWait();
