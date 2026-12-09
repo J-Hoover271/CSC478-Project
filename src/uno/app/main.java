@@ -89,10 +89,14 @@ public class main extends Application {
 
             rulesInfo.setContentText(
                     "1. 108-card deck, 2 - 4 players, 10 cards dealt per hand.\n\n" +
-                            "2. If a player can’t play a card, they must draw until they pick up a card that they can play.\n\n" +
-                            "3. Once a player discards their last card, the round ends, all other players give their remaining cards to the winner, which are then counted.\n\n" +
-                            "4. Game ends once a player reaches 500 points. \n\n" +
-                            "5. The values of cards is as follows: Numbered card (0-9): Face value, Draw Two/Skip/Revers: 20 points each, Wild/Wild Draw Four: 50 points each"
+                            "2. Playing a turn. On your turn, play a card that matches the top card of the discard pile " +
+                            "by color or by number/symbol, or play a Wild card. If you can't (or don't want to) play, " +
+                            "draw one card: if it can be played you may play it or keep it, " +
+                            "otherwise your turn ends.\n\n" +
+                            "3. Rounds. A round ends as soon as a player discards their last card. Every other player's remaining " +
+                            "cards are given to the winner and counted as points. " +
+                            "Rounds continue until a player reaches 500 points.\n\n" +
+                            "4. The card values is as follows: Numbered card (0-9): Face value, Draw Two/Skip/Reverse: 20 points each, Wild/Wild Draw Four: 50 points each"
             );
 
             rulesInfo.showAndWait();
@@ -172,7 +176,7 @@ public class main extends Application {
         op2Hand.setAlignment(Pos.CENTER_LEFT);
         op2Hand.setSpacing(-20);
         Label opponent2 = new Label("Opponent 2");
-        opponent2.setStyle("\"-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        opponent2.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
         for (int i = 0; i < 10; i++) {
             Rectangle op2Card = new Rectangle(30, 60);
             op2Card.setStroke(Color.BLACK);
@@ -181,11 +185,16 @@ public class main extends Application {
             op2Hand.getChildren().add(op2Card);
         }
 
+        VBox op2Section = new VBox(20);
+        op2Section.setSpacing(30);
+        op2Section.setAlignment(Pos.CENTER_LEFT);
+        op2Section.getChildren().addAll(op2Hand, opponent2);
+
         VBox op3Hand = new VBox(20);
-        op3Hand.setAlignment(Pos.CENTER_LEFT);
+        op3Hand.setAlignment(Pos.CENTER_RIGHT);
         op3Hand.setSpacing(-20);
-        Label opponent3 = new Label("Opponent 2");
-        opponent3.setStyle("\"-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        Label opponent3 = new Label("Opponent 3");
+        opponent3.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
         for (int i = 0; i < 10; i++) {
             Rectangle op3Card = new Rectangle(30, 60);
             op3Card.setStroke(Color.BLACK);
@@ -194,15 +203,22 @@ public class main extends Application {
             op3Hand.getChildren().add(op3Card);
         }
 
+        VBox op3Section = new VBox(20);
+        op3Section.setSpacing(30);
+        op3Section.setAlignment(Pos.CENTER_RIGHT);
+        op3Section.getChildren().addAll(op3Hand, opponent3);
 
         VBox main = new VBox(120);
         main.setAlignment(Pos.CENTER);
         main.setSpacing(60);
         main.getChildren().addAll(op1Section, cardPiles, playerSection);
-        game.setCenter(main);
 
-        GridPane gameGrid = new GridPane();
-        gameGrid.setAlignment(Pos.CENTER);
+
+        game.setCenter(main);
+        game.setLeft(op2Section);
+        game.setRight(op3Section);
+
+
 
 
 
