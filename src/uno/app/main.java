@@ -12,36 +12,78 @@ import javafx.geometry.Pos;
 
 import javax.swing.*;
 import javax.swing.text.html.Option;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
-
 public class main extends Application {
-
     public static void main1(String[] args) {
         launch(args);
     }
 
+    private Stage primaryStage;
+    private Scene scene1;
+    private Scene scene2;
+
+    private final List<ViewListener> viewListeners = new ArrayList<>();
+    /**
+     * Registers a listener to be told about changes.
+     *
+     * @param listener the listener to add
+     */
+    public void addListener(ViewListener listener) {
+        viewListeners.add(listener);
+    }
+    /**
+     * Stops notifying a listener.
+     *
+     * @param listener the listener to remove
+     */
+    public void removeListener(ViewListener listener) {
+        viewListeners.remove(listener);
+    }
+
     @Override
     public void start(Stage primaryStage) throws Exception {
+        this.primaryStage = primaryStage;
 
-        //scene 1 start-up screen
+        scene1 = createScene1();
+        scene2 = createScene2();
+
+        primaryStage.setScene(scene1);
+        primaryStage.setResizable(false);
+        primaryStage.show();
+    }
+
+    //creates scene 1
+    public Scene createScene1() {
         Label scene1Label = new Label("UNO");
         scene1Label.setStyle("-fx-text-fill: #B89B5E; -fx-font-size: 30px; -fx-font-weight: bold;");
         StackPane myStackPane = new StackPane();
         myStackPane.getChildren().add(scene1Label);
         StackPane.setAlignment(scene1Label, Pos.CENTER);
 
-        Button myStartButton = new Button("Start");
-        myStartButton.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
-
-        ComboBox<Integer> numOfOpponents = new ComboBox<>();
-        numOfOpponents.getItems().addAll(1, 2, 3);
-        numOfOpponents.setValue(1);
-        numOfOpponents.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
-
-
         Label chooseOps = new Label("Select Number of Opponents");
         chooseOps.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;");
+
+        ComboBox<Integer> numOfOpponents = new ComboBox<>();
+        numOfOpponents.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
+        numOfOpponents.getItems().addAll(1, 2, 3);
+        numOfOpponents.setValue(1);
+
+        //Start Button
+        Button myStartButton = new Button("Start");
+        myStartButton.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
+        myStartButton.setOnAction(e -> {
+            int opponentSelection = numOfOpponents.getValue();
+            for (ViewListener start : viewListeners) {
+                start.onGameStart();
+            }
+            //test to ensure start button works after setting action to listener.
+            System.out.println("button clicked");
+        });
+
+
 
 
         VBox myCenterVBox = new VBox();
@@ -54,11 +96,21 @@ public class main extends Application {
         root.setStyle("-fx-background-color: #963A3A;");
         root.setCenter(myCenterVBox);
 
-        Scene scene1 = new Scene(root, 500, 500);
+        scene1 = new Scene(root, 500, 500);
+        primaryStage.setScene(scene1);
+        return scene1;
+    }
 
-        //Scene 2: Game
+    //Shows scene 1 if called.
+    public void showScene1() {
+
+        primaryStage.setScene(scene1);
+    }
+
+    //creates scene2
+    public Scene createScene2() {
+
         BorderPane game = new BorderPane();
-        //The type of red used in the actual Uno packaging.
         game.setStyle("-fx-background-color: #963A3A;");
 
         BorderPane headerPane = new BorderPane();
@@ -68,18 +120,19 @@ public class main extends Application {
         Button quit = new Button("Quit");
         quit.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
         quit.setOnAction(e -> {
-            primaryStage.setScene(scene1);
-
+            for (ViewListener quitButton : viewListeners) {
+                quitButton.onGameQuit();
+            }
         });
 
         Label header = new Label("UNO");
-        //The type of yellow used in the Uno font.
         header.setStyle("-fx-font-size: 40; -fx-font-weight: bold; -fx-text-fill: #B89B5E; ");
-
 
         Label myScore = new Label("SCORE: 0");
         myScore.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
 
+
+        //Need to create event handler for controller to pause the game when rules button is clicked??
         Button rules = new Button("Rules");
         rules.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
         rules.setOnAction(e -> {
@@ -101,7 +154,6 @@ public class main extends Application {
 
             rulesInfo.showAndWait();
 
-
         });
 
         VBox rightSide = new VBox(15);
@@ -110,7 +162,7 @@ public class main extends Application {
         headerPane.setLeft(quit);
         headerPane.setCenter(header);
         headerPane.setRight(rightSide);
-        BorderPane.setAlignment(rightSide,Pos.TOP_RIGHT);
+        BorderPane.setAlignment(rightSide, Pos.TOP_RIGHT);
 
         HBox playerHand = new HBox(1);
         playerHand.setAlignment(Pos.CENTER);
@@ -213,29 +265,18 @@ public class main extends Application {
         main.setSpacing(60);
         main.getChildren().addAll(op1Section, cardPiles, playerSection);
 
-
         game.setCenter(main);
         game.setLeft(op2Section);
         game.setRight(op3Section);
 
-
-
-
-
-        Scene scene2 = new Scene(game, 1000, 700);
-
-
-        myStartButton.setOnAction(e -> {
-            primaryStage.setScene(scene2);
-        });
-
-
-
-
-        primaryStage.setScene(scene1);
-        primaryStage.setResizable(false);
-        primaryStage.show();
-
+        scene2 = new Scene(game, 1000, 700);
+        primaryStage.setScene(scene2);
+        return scene2;
     }
 
+    //Shows scene 2 if called.
+    public void showScene2() {
+
+        primaryStage.setScene(scene2);
+    }
 }
