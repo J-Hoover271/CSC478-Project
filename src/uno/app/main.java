@@ -77,7 +77,7 @@ public class main extends Application {
         myStartButton.setOnAction(e -> {
             int opponentSelection = numOfOpponents.getValue();
             for (ViewListener start : viewListeners) {
-                start.onGameStart();
+                start.onGameStart(opponentSelection);
             }
             //test to ensure start button works after setting action to listener.
             System.out.println("button clicked");
