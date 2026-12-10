@@ -15,6 +15,7 @@ import javax.swing.text.html.Option;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.LongUnaryOperator;
 
 public class main extends Application {
     public static void main1(String[] args) {
@@ -50,12 +51,13 @@ public class main extends Application {
         scene1 = createScene1();
         scene2 = createScene2();
 
-        primaryStage.setScene(scene1);
+        //temp set to scene 2 for testing;
+        primaryStage.setScene(scene2);
         primaryStage.setResizable(false);
         primaryStage.show();
     }
 
-    //creates scene 1
+    //scene 1
     public Scene createScene1() {
         Label scene1Label = new Label("UNO");
         scene1Label.setStyle("-fx-text-fill: #B89B5E; -fx-font-size: 30px; -fx-font-weight: bold;");
@@ -79,12 +81,8 @@ public class main extends Application {
             for (ViewListener start : viewListeners) {
                 start.onGameStart(opponentSelection);
             }
-            //test to ensure start button works after setting action to listener.
             System.out.println("button clicked");
         });
-
-
-
 
         VBox myCenterVBox = new VBox();
         myCenterVBox.setAlignment(Pos.CENTER);
@@ -107,7 +105,7 @@ public class main extends Application {
         primaryStage.setScene(scene1);
     }
 
-    //creates scene2
+    //scene2
     public Scene createScene2() {
 
         BorderPane game = new BorderPane();
@@ -128,6 +126,7 @@ public class main extends Application {
         Label header = new Label("UNO");
         header.setStyle("-fx-font-size: 40; -fx-font-weight: bold; -fx-text-fill: #B89B5E; ");
 
+        //Need to add scores for opponents
         Label myScore = new Label("SCORE: 0");
         myScore.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
 
@@ -164,23 +163,41 @@ public class main extends Application {
         headerPane.setRight(rightSide);
         BorderPane.setAlignment(rightSide, Pos.TOP_RIGHT);
 
+        //Player Hand (user)
         HBox playerHand = new HBox(1);
         playerHand.setAlignment(Pos.CENTER);
         playerHand.setSpacing(-20);
+
         Label myHand = new Label("Your Hand");
         myHand.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
+
+        Button uno = new Button("UNO");
+        uno.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
+        uno.setOnAction(e -> {
+            for (ViewListener playerUNO : viewListeners) {
+                playerUNO.onUnoClick();
+            }
+        });
+
+
         for (int i = 0; i < 10; i++) {
             Rectangle playerCard = new Rectangle(50, 80);
             playerCard.setStroke(Color.BLACK);
             playerCard.setStrokeWidth(4);
             playerCard.setFill(Color.WHITE);
+            playerCard.setOnMouseClicked(e -> {
+                for (ViewListener playCard : viewListeners) {
+                    playCard.onCardClick();
+                }
+            });
             playerHand.getChildren().add(playerCard);
         }
 
         VBox playerSection = new VBox(20);
         playerSection.setAlignment(Pos.CENTER);
-        playerSection.getChildren().addAll(playerHand, myHand);
+        playerSection.getChildren().addAll(playerHand, myHand, uno);
 
+        //Opponent 1 Hand
         HBox op1Hand = new HBox(1);
         op1Hand.setAlignment(Pos.CENTER);
         op1Hand.setSpacing(-20);
@@ -198,17 +215,25 @@ public class main extends Application {
         op1Section.setAlignment(Pos.CENTER);
         op1Section.getChildren().addAll(opponent1, op1Hand);
 
+
+        //Draw Card Deck
         Rectangle drawPile = new Rectangle(50, 80);
         Label draw = new Label("Draw Pile");
         draw.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
         drawPile.setStroke(Color.BLACK);
         drawPile.setStrokeWidth(4);
         drawPile.setFill(Color.WHITE);
+        drawPile.setOnMouseClicked(e -> {
+            for (ViewListener drawCard : viewListeners) {
+                drawCard.onDrawClick();
+            }
+        });
 
         VBox drawCards = new VBox(10);
         drawCards.setAlignment(Pos.CENTER);
         drawCards.getChildren().addAll(drawPile, draw);
 
+        //Discard Pile Deck
         Rectangle discardPile = new Rectangle(50, 80);
         Label discard = new Label("Discard Pile");
         discard.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
@@ -220,45 +245,52 @@ public class main extends Application {
         discardCard.setAlignment(Pos.CENTER);
         discardCard.getChildren().addAll(discardPile, discard);
 
+        //Places both decks next to each other in the center.
         HBox cardPiles = new HBox(70);
         cardPiles.setAlignment(Pos.CENTER);
         cardPiles.getChildren().addAll(drawCards, discardCard);
 
-        VBox op2Hand = new VBox(20);
-        op2Hand.setAlignment(Pos.CENTER_LEFT);
-        op2Hand.setSpacing(-20);
+        //Opponent 2 Hand
+        VBox op2Hand = new VBox(1);
+        op2Hand.setAlignment(Pos.CENTER);
+        op2Hand.setSpacing(-40);
         Label opponent2 = new Label("Opponent 2");
         opponent2.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
         for (int i = 0; i < 10; i++) {
-            Rectangle op2Card = new Rectangle(30, 60);
+            Rectangle op2Card = new Rectangle(50, 80);
             op2Card.setStroke(Color.BLACK);
             op2Card.setStrokeWidth(4);
             op2Card.setFill(Color.WHITE);
             op2Hand.getChildren().add(op2Card);
         }
 
-        VBox op2Section = new VBox(20);
-        op2Section.setSpacing(30);
+        VBox op2Section = new VBox(120);
+        op2Section.setSpacing(60);
         op2Section.setAlignment(Pos.CENTER_LEFT);
+        op2Section.setPadding(new Insets(0, 30, 0, 10));
         op2Section.getChildren().addAll(op2Hand, opponent2);
 
-        VBox op3Hand = new VBox(20);
-        op3Hand.setAlignment(Pos.CENTER_RIGHT);
-        op3Hand.setSpacing(-20);
+        //Opponent 3 Hand
+        VBox op3Hand = new VBox(1);
+        op3Hand.setAlignment(Pos.CENTER);
+        op3Hand.setSpacing(-40);
         Label opponent3 = new Label("Opponent 3");
         opponent3.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        opponent3.setAlignment(Pos.CENTER);
         for (int i = 0; i < 10; i++) {
-            Rectangle op3Card = new Rectangle(30, 60);
+            Rectangle op3Card = new Rectangle(50, 80);
             op3Card.setStroke(Color.BLACK);
             op3Card.setStrokeWidth(4);
             op3Card.setFill(Color.WHITE);
             op3Hand.getChildren().add(op3Card);
         }
 
-        VBox op3Section = new VBox(20);
-        op3Section.setSpacing(30);
+        VBox op3Section = new VBox(120);
+        op3Section.setSpacing(60);
         op3Section.setAlignment(Pos.CENTER_RIGHT);
+        op3Section.setPadding(new Insets(0, 30, 0, 10));
         op3Section.getChildren().addAll(op3Hand, opponent3);
+
 
         VBox main = new VBox(120);
         main.setAlignment(Pos.CENTER);
