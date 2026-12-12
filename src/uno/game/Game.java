@@ -15,14 +15,24 @@ import java.util.List;
  * {@link ScoreBoard#TARGET_SCORE}.
  * <p>
  * <b>This is the class the Controller calls.</b> The action methods ({@link #playCard},
- * {@link #drawCard}, {@link #pass}, {@link #chooseColor}, {@link #takeAITurn}) pass the move to the
- * current round, then notify every registered {@link GameListener}:
+ * {@link #drawCard}, {@link #pass}, {@link #chooseColor}, {@link #callUno}, {@link #catchUno},
+ * {@link #takeAITurn}) pass the move to the current round, then notify every registered
+ * {@link GameListener}:
  * <ul>
+ *   <li>the specific events the action caused (cards dealt, drawn or played, UNO calls, turn
+ *       changes, ...), in the order they happened;</li>
  *   <li>{@link GameListener#onStateChanged()} after every action that succeeds;</li>
  *   <li>{@link GameListener#onRoundOver(Player, int)} when a round ends, after the scores are updated;</li>
  *   <li>{@link GameListener#onGameOver(Player)} when the round winner has reached the target score.</li>
  * </ul>
  * If an action throws, the game is not changed and no listener is called.
+ * <p>
+ * <b>UNO.</b> A player whose play leaves them one card must call UNO ({@link #callUno}) before the
+ * next play or draw, or anyone can catch them ({@link #catchUno}) and they draw
+ * {@link Round#UNO_PENALTY} cards. An AI catches a human who hasn't called as soon as its turn
+ * starts, so the Controller's delay before {@link #takeAITurn()} is the human's time limit. An AI
+ * sometimes forgets to call ({@link AIPlayer#shouldCallUno()}), and the human can catch it until
+ * the next play or draw.
  * <p>
  * Typical use: create the game, call {@link #addListener}, then call {@link #start()}.
  */
@@ -82,10 +92,13 @@ public class Game {
     }
 
     /**
-     * Deals a new round (the scores are kept) and fires {@link GameListener#onStateChanged()}.
+     * Deals a new round (the scores are kept), then fires {@link GameListener#onCardDealt} for each
+     * card, {@link GameListener#onTurnChanged} for the first player, and
+     * {@link GameListener#onStateChanged()}.
      */
     public void start() {
         currentRound = new Round(players, moveValidator);
+        fireRoundEvents();
         fireStateChanged();
     }
 
@@ -159,14 +172,41 @@ public class Game {
     }
 
     /**
+     * A player calls UNO. See {@link Round#callUno(Player)}.
+     *
+     * @param player the player calling UNO (usually the human; AI players call during {@link #takeAITurn()})
+     * @throws IllegalStateException if no round has started, the round is over, or {@code player} can't call UNO now
+     */
+    public void callUno(Player player) {
+        requireRound();
+        currentRound.callUno(player);
+        afterAction();
+    }
+
+    /**
+     * Catches the player who didn't call UNO. See {@link Round#catchUno(Player)}.
+     *
+     * @param catcher the player doing the catching (usually the human; AI players catch during {@link #takeAITurn()})
+     * @throws IllegalStateException if no round has started, the round is over, nobody can be caught,
+     *                               or {@code catcher} is the player at risk
+     */
+    public void catchUno(Player catcher) {
+        requireRound();
+        currentRound.catchUno(catcher);
+        afterAction();
+    }
+
+    /**
      * Plays one complete turn for the current player, who must be an {@link AIPlayer}:
      * <ol>
      *   <li>play the card {@link AIPlayer#chooseCard} picks, or draw if nothing is playable;</li>
      *   <li>if the drawn card is playable, play it or pass ({@link AIPlayer#shouldPlayDrawnCard});</li>
+     *   <li>if it is down to one card, call UNO if it remembers ({@link AIPlayer#shouldCallUno});</li>
      *   <li>if a wild was played, choose a color ({@link AIPlayer#chooseWildColor}).</li>
      * </ol>
-     * Listeners are notified once, at the end of the turn. The Controller decides when to call this,
-     * for example after a short delay so the human can follow the moves.
+     * Before any of that, if another player is down to one card without having called UNO, the AI
+     * catches them. Listeners are notified once, at the end of the turn. The Controller decides when
+     * to call this, for example after a short delay so the human can follow the moves and call UNO.
      *
      * @throws IllegalStateException if no round has started, the round is over, or the current player is human
      */
@@ -177,6 +217,10 @@ public class Game {
             throw new IllegalStateException("Not an AI player or round is over");
         }
         AIPlayer ai = (AIPlayer) player;
+        Player atRisk = currentRound.getUnoAtRisk();
+        if (atRisk != null && atRisk != ai) {
+            currentRound.catchUno(ai);
+        }
         if (currentRound.getPhase() == RoundPhase.AWAITING_PLAY) {
             Card choice = ai.chooseCard(currentRound.getPlayableCards());
             if (choice != null) {
@@ -192,6 +236,9 @@ public class Game {
             } else {
                 currentRound.pass();
             }
+        }
+        if (currentRound.canCallUno(ai) && ai.shouldCallUno()) {
+            currentRound.callUno(ai);
         }
 
         if (currentRound.getPhase() == RoundPhase.CHOOSING_COLOR) {
@@ -270,6 +317,7 @@ public class Game {
     }
 
     private void afterAction() {
+        fireRoundEvents();
         if (currentRound.getPhase() == RoundPhase.ROUND_OVER) {
             endRound();
         } else {
@@ -295,6 +343,24 @@ public class Game {
     private void requireRound() {
         if (currentRound == null) {
             throw new IllegalStateException("Round hasn't been started yet.");
+        }
+    }
+
+    // Passes the events the round queued during the last action on to every listener, in order.
+    private void fireRoundEvents() {
+        for (RoundEvent event : currentRound.takeEvents()) {
+            for (GameListener listener : gameListeners) {
+                switch (event) {
+                    case RoundEvent.Dealt e -> listener.onCardDealt(e.player(), e.card());
+                    case RoundEvent.Drawn e -> listener.onCardDrawn(e.player(), e.card());
+                    case RoundEvent.Played e -> listener.onCardPlayed(e.player(), e.card());
+                    case RoundEvent.UnoCalled e -> listener.onUnoCalled(e.player());
+                    case RoundEvent.UnoCaught e -> listener.onUnoCaught(e.caught(), e.catcher());
+                    case RoundEvent.TurnChanged e -> listener.onTurnChanged(e.current());
+                    case RoundEvent.AwaitingColor e -> listener.onAwaitingColor(e.player());
+                    case RoundEvent.AwaitingPlayOrPass e -> listener.onAwaitingPlayOrPass(e.player(), e.drawn());
+                }
+            }
         }
     }
 

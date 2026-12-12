@@ -27,6 +27,11 @@ public class Round implements CardEffectContext {
     /** The number of cards dealt to each player at the start of a round. */
     public static final int HAND_SIZE = 10;
 
+    /** The number of cards a player draws when caught not calling UNO. */
+    public static final int UNO_PENALTY = 2;
+
+    // Must be initialized here, not in the constructor body: deal() queues events from the constructor.
+    private final List<RoundEvent> pendingEvents = new ArrayList<>();
     private final List<Player> players;
     private final Deck deck;
     private final DiscardPile discardPile;
@@ -37,6 +42,7 @@ public class Round implements CardEffectContext {
     private RoundPhase phase;
     private Card drawnCard;
     private Card pendingWild;
+    private Player unoAtRisk;
 
     /**
      * Starts a round with a freshly shuffled standard deck: clears every hand, deals
@@ -69,6 +75,7 @@ public class Round implements CardEffectContext {
         deal();
         this.discardPile = new DiscardPile(deck);
         this.phase = RoundPhase.AWAITING_PLAY;
+        pendingEvents.add(new RoundEvent.TurnChanged(getCurrentPlayer()));
     }
 
     private static Deck shuffledStandardDeck() {
@@ -211,8 +218,8 @@ public class Round implements CardEffectContext {
      *
      * @param card a card from the current player's hand
      * @throws IllegalStateException    if the phase is not {@code AWAITING_PLAY} or {@code DRAWN_CARD}
-     * @throws IllegalArgumentException if the card isn't legal, or in {@code DRAWN_CARD} it isn't the drawn card.
-     *                                  The round is not changed.
+     * @throws IllegalArgumentException if the card is not in the current player's hand, or if the card isn't legal,
+     *                                  or in {@code DRAWN_CARD} it isn't the drawn card. The round is not changed.
      */
     public void playCard(Card card) {
         if (phase == RoundPhase.DRAWN_CARD) {
@@ -222,19 +229,28 @@ public class Round implements CardEffectContext {
         } else {
             requiredPhase(RoundPhase.AWAITING_PLAY);
         }
-
+        Player player = getCurrentPlayer();
+        Hand hand = player.getHand();
+        if (!hand.getCards().contains(card)) {
+            throw new IllegalArgumentException("This card is not in the current player's hand.");
+        }
         if (!isLegal(card)) {
             throw new IllegalArgumentException("You can't play this card.");
         }
 
-        Hand hand = getCurrentPlayer().getHand();
+        unoAtRisk = null; // a new play closes any open UNO window
         hand.remove(card);
         discardPile.place(card);
         drawnCard = null;
+        pendingEvents.add(new RoundEvent.Played(player, card));
+        if (hand.size() == 1) {
+            unoAtRisk = player;
+        }
 
         if (card.isWild() && !hand.isEmpty()) {
             pendingWild = card;
             phase = RoundPhase.CHOOSING_COLOR;
+            pendingEvents.add(new RoundEvent.AwaitingColor(player));
             return;
         }
         if (!card.isWild()) {
@@ -255,16 +271,20 @@ public class Round implements CardEffectContext {
      */
     public void drawCard() {
         requiredPhase(RoundPhase.AWAITING_PLAY);
+        unoAtRisk = null; // a new draw closes any open UNO window
         Card card = drawFromDeck();
         if (card == null) {
             finishTurn();
             return;
         }
-        getCurrentPlayer().getHand().add(card);
+        Player player = getCurrentPlayer();
+        player.getHand().add(card);
+        pendingEvents.add(new RoundEvent.Drawn(player, card));
 
         if (isLegal(card)) {
             drawnCard = card;
             phase = RoundPhase.DRAWN_CARD;
+            pendingEvents.add(new RoundEvent.AwaitingPlayOrPass(player, card));
         } else {
             finishTurn();
         }
@@ -301,6 +321,68 @@ public class Round implements CardEffectContext {
         resolve(wild);
     }
 
+    /**
+     * Returns the player who is down to one card, has not called UNO, and can still be caught;
+     * or {@code null} if nobody is at risk. The View can use this to show the UNO button (for the
+     * human) or a "Catch!" button (when it is an AI).
+     * <p>
+     * A player becomes at risk when a play leaves them with one card. The window closes when they
+     * call UNO, when they are caught, or when the next play or draw is made by anyone. In a
+     * two-player game a Skip or Reverse gives the same player another turn, so their own next
+     * play or draw closes it.
+     *
+     * @return the player at risk, or {@code null}
+     */
+    public Player getUnoAtRisk() {
+        return unoAtRisk;
+    }
+
+    /**
+     * Returns {@code true} if the given player may call UNO right now.
+     *
+     * @param player the player to check
+     * @return {@code true} if {@code player} is {@link #getUnoAtRisk() at risk}
+     */
+    public boolean canCallUno(Player player) {
+        return player != null && player == unoAtRisk;
+    }
+
+    /**
+     * The given player calls UNO, so they can no longer be caught. Allowed until the next play or
+     * draw, in any phase except {@link RoundPhase#ROUND_OVER}.
+     *
+     * @param player the player calling UNO
+     * @throws IllegalStateException if the round is over or {@code player} is not at risk
+     */
+    public void callUno(Player player) {
+        if (phase == RoundPhase.ROUND_OVER || !canCallUno(player)) {
+            throw new IllegalStateException("Nothing to call UNO for.");
+        }
+        unoAtRisk = null;
+        pendingEvents.add(new RoundEvent.UnoCalled(player));
+    }
+
+    /**
+     * Catches the player who didn't call UNO: they draw {@link #UNO_PENALTY} cards. Allowed in any
+     * phase except {@link RoundPhase#ROUND_OVER}, while someone is at risk.
+     *
+     * @param catcher the player doing the catching; not the player at risk
+     * @throws IllegalStateException if the round is over, nobody is at risk, or {@code catcher} is
+     *                               the player at risk
+     */
+    public void catchUno(Player catcher) {
+        if (phase == RoundPhase.ROUND_OVER || unoAtRisk == null) {
+            throw new IllegalStateException("Nobody to catch.");
+        }
+        if (catcher == unoAtRisk) {
+            throw new IllegalStateException("You can't catch yourself; call UNO instead.");
+        }
+        Player caught = unoAtRisk;
+        unoAtRisk = null;
+        giveCards(caught, UNO_PENALTY);
+        pendingEvents.add(new RoundEvent.UnoCaught(caught, catcher));
+    }
+
     // Clears every hand, then deals one card at a time around the table, HAND_SIZE times.
     private void deal() {
         for (Player player : players) {
@@ -308,7 +390,9 @@ public class Round implements CardEffectContext {
         }
         for (int i = 0; i < HAND_SIZE; i++) {
             for (Player player : players) {
-                player.getHand().add(deck.draw());
+                Card card = deck.draw();
+                player.getHand().add(card);
+                pendingEvents.add(new RoundEvent.Dealt(player, card));
             }
         }
     }
@@ -330,9 +414,23 @@ public class Round implements CardEffectContext {
         }
     }
 
+    // Every turn end goes through here, so this is the one place that queues TurnChanged.
     private void finishTurn() {
         turnManager.endTurn();
         phase = RoundPhase.AWAITING_PLAY;
+        pendingEvents.add(new RoundEvent.TurnChanged(getCurrentPlayer()));
+    }
+
+    /**
+     * Returns the events queued since the last call, oldest first, and clears the queue.
+     * {@link Game} calls this after each action and passes the events on to its listeners.
+     *
+     * @return the queued events; empty if there are none
+     */
+    List<RoundEvent> takeEvents() {
+        List<RoundEvent> events = List.copyOf(pendingEvents);
+        pendingEvents.clear();
+        return events;
     }
 
     private void requiredPhase(RoundPhase expectedPhase) {

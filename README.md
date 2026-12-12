@@ -23,6 +23,8 @@ A 2–4 player desktop version of the card game UNO, written in Java. You play a
 
 **Playing a turn.** On your turn, play a card that matches the top card of the discard pile by color or by number/symbol, or play a Wild card. If you can't (or don't want to) play, draw one card: if it can be played you may play it or keep it, otherwise your turn ends.
 
+**Calling UNO.** When a play leaves you with one card, call UNO before the next play or draw. If someone catches you first, you draw 2 cards. The AI always catches a human who doesn't call in time, and sometimes forgets to call itself, so watch for your chance to catch it.
+
 **Rounds.** A round ends as soon as a player discards their last card. Every other player's remaining cards are given to the winner and counted as points. Rounds continue until a player reaches 500 points.
 
 **Card values:**

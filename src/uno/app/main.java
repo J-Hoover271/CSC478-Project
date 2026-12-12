@@ -38,6 +38,17 @@ public class main {
             }
 
             @Override
+            public void onUnoCalled(Player player) {
+                System.out.println(player + " calls UNO!");
+            }
+
+            @Override
+            public void onUnoCaught(Player caught, Player catcher) {
+                System.out.println(catcher + " catches " + caught + " without UNO: +"
+                        + Round.UNO_PENALTY + " cards.");
+            }
+
+            @Override
             public void onRoundOver(Player winner, int pointsWon) {
                 System.out.println(winner + " wins the round and scores " + pointsWon + " points.");
             }
@@ -65,6 +76,12 @@ public class main {
     // Stands in for the user interface: play the first playable card, otherwise draw.
     private static void playHumanTurnAutomatically(Game game) {
         Round round = game.getCurrentRound();
+        Player human = game.getHumanPlayer();
+        // Catch an AI that forgot to call UNO, before our own play closes the window.
+        Player atRisk = round.getUnoAtRisk();
+        if (atRisk != null && atRisk != human) {
+            game.catchUno(human);
+        }
         List<Card> playable = round.getPlayableCards();
         if (playable.isEmpty()) {
             game.drawCard();
@@ -73,6 +90,9 @@ public class main {
         }
         if (round.getPhase() == RoundPhase.DRAWN_CARD) {
             game.playCard(round.getDrawnCard());
+        }
+        if (round.canCallUno(human)) {
+            game.callUno(human);
         }
         if (round.getPhase() == RoundPhase.CHOOSING_COLOR) {
             game.chooseColor(CardColor.RED);
