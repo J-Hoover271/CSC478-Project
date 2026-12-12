@@ -1,6 +1,7 @@
 package uno.game;
 
 import uno.cards.Card;
+import uno.cards.CardColor;
 import uno.player.Player;
 
 /**
@@ -32,4 +33,7 @@ sealed interface RoundEvent {
 
     /** A player drew a playable card; the round waits for them to play it or pass. */
     record AwaitingPlayOrPass(Player player, Card drawn) implements RoundEvent {}
+
+    /** A player chose the color after playing a wild. */
+    record ColorChosen(Player player, CardColor color) implements RoundEvent {}
 }

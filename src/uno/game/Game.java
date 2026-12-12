@@ -359,6 +359,7 @@ public class Game {
                     case RoundEvent.TurnChanged e -> listener.onTurnChanged(e.current());
                     case RoundEvent.AwaitingColor e -> listener.onAwaitingColor(e.player());
                     case RoundEvent.AwaitingPlayOrPass e -> listener.onAwaitingPlayOrPass(e.player(), e.drawn());
+                    case RoundEvent.ColorChosen e -> listener.onColorChosen(e.player(), e.color());
                 }
             }
         }

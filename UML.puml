@@ -208,6 +208,7 @@ package "uno.game" {
         +onCardDrawn(player : Player, card : Card) : void
         +onCardPlayed(player : Player, card : Card) : void
         +onAwaitingColor(player : Player) : void
+        +onColorChosen(player : Player, color : CardColor) : void
         +onAwaitingPlayOrPass(player : Player, drawn : Card) : void
         +onUnoCalled(player : Player) : void
         +onUnoCaught(caught : Player, catcher : Player) : void
@@ -219,7 +220,8 @@ package "uno.game" {
     note right of RoundEvent
         records: Dealt, Drawn, Played,
         UnoCalled, UnoCaught, TurnChanged,
-        AwaitingColor, AwaitingPlayOrPass
+        AwaitingColor, AwaitingPlayOrPass,
+        ColorChosen
     end note
 
     class Game {

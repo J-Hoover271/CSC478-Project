@@ -316,6 +316,7 @@ public class Round implements CardEffectContext {
             throw new IllegalArgumentException("Choose Red, Yellow, Blue or Green.");
         }
         discardPile.setActiveColor(color);
+        pendingEvents.add(new RoundEvent.ColorChosen(getCurrentPlayer(), color));
         Card wild = pendingWild;
         pendingWild = null;
         resolve(wild);

@@ -91,7 +91,8 @@ class RoundEventsTest {
                 round.takeEvents());
 
         round.chooseColor(CardColor.BLUE);
-        assertEquals(List.of(new RoundEvent.TurnChanged(p1)), round.takeEvents());
+        assertEquals(List.of(new RoundEvent.ColorChosen(p0, CardColor.BLUE), new RoundEvent.TurnChanged(p1)),
+                round.takeEvents());
     }
 
     @Test

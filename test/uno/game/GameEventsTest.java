@@ -113,7 +113,9 @@ class GameEventsTest {
 
         listener.clear();
         game.chooseColor(CardColor.GREEN);
-        assertEquals(List.of("turn", "state"), listener.events);
+        assertEquals(List.of("colorChosen", "turn", "state"), listener.events);
+        assertSame(human, listener.lastPlayer);
+        assertEquals(CardColor.GREEN, listener.chosenColor);
     }
 
     @Test
@@ -130,6 +132,23 @@ class GameEventsTest {
         assertEquals(1, Collections.frequency(listener.events, "state"));
         assertTrue(listener.events.contains("played"));
         assertEquals(List.of(human), listener.turns);
+    }
+
+    @Test
+    void anAiWildReportsTheColorItChose() {
+        Player ai = game.getPlayers().get(1);
+        setHand(human, red(1), red(2), red(3));
+        game.playCard(human.getHand().getCards().getFirst());
+        // Only wilds: the AI plays a wild only when nothing else is playable.
+        setHand(ai, new WildCard(), new WildCard(), new WildCard());
+        listener.clear();
+
+        game.takeAITurn();
+
+        assertEquals(List.of("played", "awaitColor", "colorChosen", "turn", "state"), listener.events);
+        assertSame(ai, listener.lastPlayer);
+        assertEquals(CardColor.RED, listener.chosenColor); // no colored cards left, so the AI picks Red
+        assertEquals(CardColor.RED, round().getActiveColor());
     }
 
     @Test

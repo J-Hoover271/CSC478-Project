@@ -1,6 +1,7 @@
 package uno.game;
 
 import uno.cards.Card;
+import uno.cards.CardColor;
 import uno.player.Player;
 
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ class RecordingListener implements GameListener {
     Player gameWinner;
     Player lastPlayer;
     Card lastCard;
+    CardColor chosenColor;
     Player unoCaller;
     Player caught;
     Player catcher;
@@ -72,6 +74,12 @@ class RecordingListener implements GameListener {
     @Override
     public void onAwaitingColor(Player player) {
         record(player, null, "awaitColor");
+    }
+
+    @Override
+    public void onColorChosen(Player player, CardColor color) {
+        chosenColor = color;
+        record(player, null, "colorChosen");
     }
 
     @Override

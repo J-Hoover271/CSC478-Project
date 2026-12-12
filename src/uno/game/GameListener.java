@@ -1,6 +1,7 @@
 package uno.game;
 
 import uno.cards.Card;
+import uno.cards.CardColor;
 import uno.player.Player;
 
 /**
@@ -13,7 +14,7 @@ import uno.player.Player;
  * <b>Order.</b> After each action that succeeds, {@link Game} calls:
  * <ol>
  *   <li>the specific events, in the order they happened ({@link #onCardDealt}, {@link #onCardDrawn},
- *       {@link #onCardPlayed}, {@link #onAwaitingColor}, {@link #onAwaitingPlayOrPass},
+ *       {@link #onCardPlayed}, {@link #onAwaitingColor}, {@link #onColorChosen}, {@link #onAwaitingPlayOrPass},
  *       {@link #onUnoCalled}, {@link #onUnoCaught}, {@link #onTurnChanged});</li>
  *   <li>{@link #onStateChanged()} once;</li>
  *   <li>{@link #onRoundOver} and then {@link #onGameOver}, if the action ended the round or game.</li>
@@ -87,6 +88,16 @@ public interface GameListener {
      * @param player the player who must choose
      */
     default void onAwaitingColor(Player player) {}
+
+    /**
+     * A color was chosen after a wild, by the human through {@link Game#chooseColor} or by an AI
+     * during {@link Game#takeAITurn()}. Called before the turn passes on, so it comes before
+     * {@link #onTurnChanged}. Use it, for example, to announce the AI's choice.
+     *
+     * @param player the player who chose
+     * @param color  the color chosen; never {@link CardColor#NONE}
+     */
+    default void onColorChosen(Player player, CardColor color) {}
 
     /**
      * A player drew a card they can play, and the round is waiting for them to play it
