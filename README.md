@@ -35,7 +35,7 @@ A 2–4 player desktop version of the card game UNO, written in Java. You play a
 
 ## Requirements
 
-- JDK 17 or newer
+- JDK 21 or newer (any vendor)
 - [IntelliJ IDEA](https://www.jetbrains.com/idea/)
 - Git
 
@@ -46,7 +46,7 @@ A 2–4 player desktop version of the card game UNO, written in Java. You play a
    git clone https://github.com/<owner>/<repo>.git
    ```
 2. In IntelliJ, choose **File → Open** and select the cloned folder.
-3. Make sure a JDK is set under **File → Project Structure → Project → SDK**.
+3. Set your JDK (21 or newer) under **File → Project Structure → Project → SDK**, and set the language level to 21 or higher. This setting is stored in `.idea/misc.xml`, which is not tracked by git, so each person picks their own JDK.
 4. Open the main class (`Main.java`) and click the green run arrow next to `main`.
 
 ## Building the Executable JAR

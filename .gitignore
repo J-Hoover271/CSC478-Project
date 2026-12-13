@@ -38,6 +38,8 @@ replay_pid*
 .idea/caches/
 .idea/sonarlint/
 .idea/.name
+# Holds each person's JDK name, which differs between machines
+.idea/misc.xml
 
 # ---------- Other editors ----------
 .vscode/
