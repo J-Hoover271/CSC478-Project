@@ -2,56 +2,29 @@ package uno.controller;
 
 import uno.game.Game;
 import uno.game.GameListener;
-import uno.player.AIPlayer;
+import uno.view.ViewListener;
+import uno.view.View;
 import uno.player.Player;
 import uno.cards.Card;
-import uno.cards.CardColor;
 
 import java.util.ArrayList;
-import java.util.List;
 
 class Controller implements GameListener, ViewListener {
     Game game;
-    GameView view;
+    ControllerListener view;
 
-    Controller(View view) {
+    Controller(ControllerListener view) {
         // instantiate the view first, then wait for
         // it to start the game
         this.view = new View();
-        view.addListener(this); // maybe?
-
-        // get the number of players from the view
-        List<Player> players = new ArrayList<Player>();
-        int totalPlayers = 4; // this should be passed from the View
-        Player player = new Player("Customize Player Later");
-        players.add(player);
-
-        for (int numPlayers = 1; numPlayers < totalPlayers; numPlayers++) {
-            players.add(new AIPlayer("customizeAIPlayer name Later"));
-        }
-
+        view.addListener(this);
 
         // wait for UI to start game
-        game = new Game(players);
-        game.addListener(this);
+        game = null;
     }
-
-    public void pass() {
-        try {
-            game.pass();
-        } catch (Exception e) {
-            view.displayError("You can't pass!" + e.getMessage());
-        }
+    void destructGame() {
+        this.game = null;
     }
-
-    public void chooseColor(CardColor color) {
-        try {
-            game.chooseColor(color);
-        } catch (Exception e) {
-            view.displayError("You can't choose a color!" + e.getMessage());
-        }
-    }
-
 
     // ---------------------------------------------------------
     // Game Listener Methods
@@ -70,6 +43,21 @@ class Controller implements GameListener, ViewListener {
     // ---------------------------------------------------------
     // View Listener Methods
     // ---------------------------------------------------------
+    public void onNewGameClick(ArrayList<Player> players) {
+        game = new Game(players);
+        game.addListener(this);
+        game.start();
+        view.showNewGameState();
+    }
+
+    public void onQuitClick() {
+        destructGame();
+        view.showMainMenu();
+    }
+
+
+
+
     void onCardClick(Card card) {
         try {
             game.playCard(card);

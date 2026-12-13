@@ -11,6 +11,21 @@ import uno.player.Player;
  * All calls are made on the thread that performed the action.
  */
 public interface ControllerListener {
+    void showNewGameState();
+
+    void showMainMenu();
+
+
+
+
+
+
+
+
+
+
+
+
     void addCardToHand(Card card, Player player);
 
     void removeCardFromHand(Card card, Player player);
@@ -34,4 +49,6 @@ public interface ControllerListener {
     void showUnoButton();
 
     void hideUnoButton();
+
+    void displayError();
 }
