@@ -9,7 +9,10 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.geometry.Pos;
-import uno.cards.Card;
+import uno.cards.*;
+import uno.player.AIPlayer;
+import uno.player.HumanPlayer;
+import uno.player.Player;
 
 import javax.swing.*;
 import javax.swing.text.html.Option;
@@ -30,6 +33,7 @@ public class main extends Application {
     private HBox op1Hand;
     private VBox op2Hand;
     private VBox op3Hand;
+    private List<Player> players;
 
     private final List<ViewListener> viewListeners = new ArrayList<>();
     /**
@@ -57,7 +61,7 @@ public class main extends Application {
         scene2 = createScene2();
 
         //temp set to scene 2 for testing;
-        primaryStage.setScene(scene2);
+        primaryStage.setScene(scene1);
         primaryStage.setResizable(false);
         primaryStage.show();
     }
@@ -82,10 +86,18 @@ public class main extends Application {
         Button myStartButton = new Button("Start");
         myStartButton.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
         myStartButton.setOnAction(e -> {
+            players = new ArrayList<>();
+            Player human = new HumanPlayer("User");
+            players.add(human);
             int opponentSelection = numOfOpponents.getValue();
-            for (ViewListener start : viewListeners) {
-                start.onGameStart(opponentSelection);
+            for (int i = 0; i < opponentSelection; i++) {
+                Player AI = new AIPlayer("Opponent" + (i + 1));
+                players.add(AI);
             }
+            for (ViewListener start : viewListeners) {
+                start.onGameStart(players);
+            }
+            System.out.println(players.size());
             System.out.println("button clicked");
         });
 
@@ -136,6 +148,7 @@ public class main extends Application {
         myScore.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
 
 
+        //hardcode the button to only have the rules functionable when its currently the users turn.
         //Need to create event handler for controller to pause the game when rules button is clicked??
         Button rules = new Button("Rules");
         rules.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
@@ -184,22 +197,6 @@ public class main extends Application {
             }
         });
 
-        for (int i = 0; i < 10; i++) {
-            Rectangle playerCard = new Rectangle(50, 80);
-            playerCard.setStroke(Color.BLACK);
-            playerCard.setStrokeWidth(4);
-            playerCard.setFill(Color.WHITE);
-
-            //Pending Sophie's controller implementation of card.
-            playerCard.setOnMouseClicked(e -> {
-                for (ViewListener playCard : viewListeners) {
-                    playCard.onCardClick();
-                }
-            });
-
-            playerHand.getChildren().add(playerCard);
-        }
-
         VBox playerSection = new VBox(10);
         playerSection.setAlignment(Pos.CENTER);
         playerSection.getChildren().addAll(playerHand, myHand, uno);
@@ -209,13 +206,6 @@ public class main extends Application {
         op1Hand.setAlignment(Pos.CENTER);
         op1Hand.setSpacing(-20);
 
-        for (int i = 0; i < 10; i++) {
-            Rectangle op1Card = new Rectangle(50, 80);
-            op1Card.setStroke(Color.BLACK);
-            op1Card.setStrokeWidth(4);
-            op1Card.setFill(Color.WHITE);
-            op1Hand.getChildren().add(op1Card);
-        }
         //op1 labels
         VBox op1Labels = new VBox(5);
         op1Labels.setAlignment(Pos.CENTER);
@@ -229,7 +219,6 @@ public class main extends Application {
         VBox op1Section = new VBox(10);
         op1Section.setAlignment(Pos.CENTER);
         op1Section.getChildren().addAll(op1Labels, op1Hand);
-
 
         //Draw Card Deck
         Rectangle drawPile = new Rectangle(50, 80);
@@ -269,13 +258,6 @@ public class main extends Application {
         op2Hand = new VBox(1);
         op2Hand.setAlignment(Pos.CENTER);
         op2Hand.setSpacing(-40);
-        for (int i = 0; i < 10; i++) {
-            Rectangle op2Card = new Rectangle(50, 80);
-            op2Card.setStroke(Color.BLACK);
-            op2Card.setStrokeWidth(4);
-            op2Card.setFill(Color.WHITE);
-            op2Hand.getChildren().add(op2Card);
-        }
 
         //op2 Labels
         VBox op2Labels = new VBox(5);
@@ -296,13 +278,6 @@ public class main extends Application {
         op3Hand = new VBox(1);
         op3Hand.setAlignment(Pos.CENTER);
         op3Hand.setSpacing(-40);
-        for (int i = 0; i < 10; i++) {
-            Rectangle op3Card = new Rectangle(50, 80);
-            op3Card.setStroke(Color.BLACK);
-            op3Card.setStrokeWidth(4);
-            op3Card.setFill(Color.WHITE);
-            op3Hand.getChildren().add(op3Card);
-        }
 
         //op3 Labels
         VBox op3Labels = new VBox(5);
@@ -339,4 +314,61 @@ public class main extends Application {
 
         primaryStage.setScene(scene2);
     }
+
+    public void addCardToHand( Player player, Card card) {
+
+        if (player == players.get(0)) {
+            Rectangle addPlayerCard = new Rectangle(50, 80);
+            addPlayerCard.setStroke(Color.BLACK);
+            addPlayerCard.setStrokeWidth(4);
+
+            //retrieves the card's color
+            CardColor cardColor = card.getColor();
+            //first determines if the players card is wild and then updates the cards color accordingly.
+            if (card.isWild()) {
+                addPlayerCard.setFill(Color.WHITE);
+            } else {
+                switch (cardColor) {
+                    case RED -> addPlayerCard.setFill(Color.RED);
+                    case BLUE -> addPlayerCard.setFill(Color.BLUE);
+                    case GREEN -> addPlayerCard.setFill(Color.GREEN);
+                    case YELLOW ->  addPlayerCard.setFill(Color.YELLOW);
+                }
+            }
+
+            //retrieves the cards value
+            CardValue cardValue = card.getValue();
+
+
+            playerHand.getChildren().add(addPlayerCard);
+            addPlayerCard.setOnMouseClicked(e -> {
+                for (ViewListener clickCard : viewListeners) {
+                    clickCard.onCardClick(card);
+                }
+            });
+        } else if (players.size() > 1 && player == players.get(1)) {
+            Rectangle addOp1Card = new Rectangle(50, 80);
+            addOp1Card.setStroke(Color.BLACK);
+            addOp1Card.setStrokeWidth(4);
+            addOp1Card.setFill(Color.WHITE);
+            op1Hand.getChildren().add(addOp1Card);
+
+        } else if (players.size() > 2 && player == players.get(2)) {
+            Rectangle addOp2Card = new Rectangle(50, 80);
+            addOp2Card.setStroke(Color.BLACK);
+            addOp2Card.setStrokeWidth(4);
+            addOp2Card.setFill(Color.WHITE);
+            op2Hand.getChildren().add(addOp2Card);
+
+        } else if (players.size() > 3 && player == players.get(3)) {
+            Rectangle addOp3Card = new Rectangle(50, 80);
+            addOp3Card.setStroke(Color.BLACK);
+            addOp3Card.setStrokeWidth(4);
+            addOp3Card.setFill(Color.WHITE);
+            op3Hand.getChildren().add(addOp3Card);
+        }
+    }
+
+
+
 }
