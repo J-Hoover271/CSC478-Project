@@ -1,5 +1,6 @@
 package uno.controller;
 
+import uno.cards.CardColor;
 import uno.game.Game;
 import uno.game.GameListener;
 import uno.view.ViewListener;
@@ -10,10 +11,10 @@ import uno.cards.Card;
 import java.util.ArrayList;
 
 class Controller implements GameListener, ViewListener {
-    Game game;
-    ControllerListener view;
+    private Game game;
+    private ControllerListener view;
 
-    Controller(ControllerListener view) {
+    Controller() {
         // instantiate the view first, then wait for
         // it to start the game
         this.view = new View();
@@ -22,73 +23,162 @@ class Controller implements GameListener, ViewListener {
         // wait for UI to start game
         game = null;
     }
-    void destructGame() {
+
+    private void destructGame() {
         this.game = null;
+    }
+
+    private void quitToMainMenu() {
+        view.showMainMenu();
+        destructGame();
     }
 
     // ---------------------------------------------------------
     // Game Listener Methods
     // ---------------------------------------------------------
     public void onStateChanged() {
-        view.update();
+        // unused at the moment
     }
-
     public void onRoundOver(Player winner, int pointsWon) {
-        view.roundOver();
+        view.updateScores();
+        view.showRoundOver(winner, pointsWon);
     }
 
     public void onGameOver(Player winner) {
-        view.gameOver();
+        view.showGameOver(winner);
     }
+
+    public void onCardDealt(Player player, Card card) {
+        view.addCardToHand(player, card);
+    }
+
+    public void onCardDrawn(Player player, Card card) {
+        view.addCardToHand(player, card);
+    }
+
+    public void onCardPlayed(Player player, Card card) {
+        view.handToDiscard(player, card);
+    }
+
+    public void onAwaitingColor(Player player) {
+        view.showColorPrompt();
+    }
+
+    public void onColorChosen(Player player, CardColor color) {
+        // hiding the color prompt handled by onClickChooseColor
+        view.showChosenColor(); // Will be hidden after a time delay by the view
+    }
+
+    public void onAwaitingPlayOrPass(Player player, Card drawn) {
+        if (player.isHuman()) {
+            view.showPassPrompt();
+        }
+        // could also show the AI thinking here
+        // something like view.showAIPlayOrPass() with a time delay
+    }
+
+    public void onUnoCalled(Player player) {
+        view.showUnoCalled(player); // assumed to not need to be hidden
+    }
+
+    public void onUnoCaught(Player caught, Player catcher) {
+        view.showUnoCaught(caught, catcher); // assumed not to need to be hidden
+    }
+
+    public void onTurnChanged(Player current) {
+        view.updateTurn(current);
+    }
+
     // ---------------------------------------------------------
     // View Listener Methods
     // ---------------------------------------------------------
     public void onNewGameClick(ArrayList<Player> players) {
+        view.showNewGameState(); // view should go first so that it doesn't miss any updates
         game = new Game(players);
         game.addListener(this);
         game.start();
-        view.showNewGameState();
     }
 
-    public void onQuitClick() {
-        destructGame();
-        view.showMainMenu();
+    public void onQuitFromGame() {
+        quitToMainMenu();
+    }
+
+    public void onQuitFromNextRoundMenu() {
+        view.hideRoundOver();
+        quitToMainMenu();
+    }
+
+    public void onQuitFromGameOverMenu() {
+        view.hideGameOver();
+        quitToMainMenu();
     }
 
 
+    public void onNextRoundClick() {
+        try {
+            game.startNextRound();
+            view.hideRoundOver();
+            view.showNewRoundState();
+        } catch (Exception e) {
+            view.showError(e.getMessage());
+        }
+    }
 
+    public void onResetGameClick() {
+        try {
+            game.newGame();
+            view.hideGameOver();
+            view.showNewGameState();
+        } catch (Exception e) {
+            view.showError(e.getMessage());
+        }
+    }
 
-    void onCardClick(Card card) {
+    public void onClickCard(Card card) {
         try {
             game.playCard(card);
         } catch (Exception e) {
-            view.displayError("You can't play this card! " + e.getMessage());
+            view.showError(e.getMessage());
         }
     }
 
-    void onGameStart() {
-        try {
-            game.newGame();
-        } catch (Exception e) {
-            view.displayError("You can't start a new game!" + e.getMessage());
-        }
-    }
-
-    void onGameQuit() {
-        try {
-            game.newGame();
-        } catch (Exception e) {
-            view.displayError("You can't start a new game!" + e.getMessage());
-        }
-    }
-
-    void onDrawClick() {
+    public void onClickDrawPile() {
         try {
             game.drawCard();
         } catch (Exception e) {
-            view.displayError("You can't draw a card!" + e.getMessage());
+            view.showError(e.getMessage());
         }
     }
 
-    void onUnoClick();
+    public void onClickPass() {
+        try {
+            game.pass();
+            view.hidePassPrompt();
+        } catch (Exception e) {
+            view.showError(e.getMessage());
+        }
+    }
+
+    public void onClickChooseColor(CardColor color) {
+        try {
+            game.chooseColor(color);
+            view.hideColorPrompt();
+        } catch (Exception e) {
+            view.showError(e.getMessage());
+        }
+    }
+
+    public void onUnoClick() {
+        Player unoAtRisk = game.getCurrentRound().getUnoAtRisk();
+        Player human = game.getHumanPlayer();
+
+        try {
+            if (unoAtRisk.isHuman()) {
+                game.callUno(human);
+            }
+            game.catchUno(human);
+        } catch (Exception e) {
+            view.showError(e.getMessage());
+        }
+    }
 }

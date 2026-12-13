@@ -1,6 +1,8 @@
 package uno.controller;
 
 import uno.player.Player;
+import uno.cards.Card;
+import uno.view.ViewListener;
 
 /**
  * Receives notifications from a {@link Controller}.
@@ -11,44 +13,48 @@ import uno.player.Player;
  * All calls are made on the thread that performed the action.
  */
 public interface ControllerListener {
-    void showNewGameState();
+    void addListener(ViewListener viewListener);
 
     void showMainMenu();
 
+    void showNewRoundState();
 
+    // could add if we wanted to
+    // void updateRoundNumber();
 
+    void hideRoundOver();
 
+    void showNewGameState();
 
+    void showGameOver(Player winner);
 
+    void hideGameOver();
 
+    void showRoundOver(Player winner, int pointsWon);
 
+    // player is null at the beginning of the round when card is put
+    // from discard pile to deck
+    void handToDiscard(Player player, Card card);
 
+    void showColorPrompt();
 
+    void showPassPrompt();
 
+    void addCardToHand(Player player, Card card);
 
-    void addCardToHand(Card card, Player player);
+    void updateTurn(Player current);
 
-    void removeCardFromHand(Card card, Player player);
+    void hidePassPrompt();
 
-    void setDiscardPile(Card card);
+    void hideColorPrompt();
 
-    void mainMenu();
+    void showChosenColor();
 
-    void showNewGame();
+    void updateScores();
 
-    // This doesn't necessarily need to be implemented on the controller side?
-    // We just need to make sure that there aren't problems
-    // When the game state is updated while it's open
-    void showRules();
+    void showUnoCalled(Player player);
 
-    // This doesn't necessarily need to be implemented on the controller side?
-    // We just need to make sure that there aren't problems
-    // When the game state is updated while it's open
-    void hideRules();
+    void showUnoCaught(Player caught, Player catcher);
 
-    void showUnoButton();
-
-    void hideUnoButton();
-
-    void displayError();
+    void showError(String message);
 }

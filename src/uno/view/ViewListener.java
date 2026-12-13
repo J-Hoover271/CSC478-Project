@@ -7,9 +7,9 @@ import uno.player.Player;
 import java.util.ArrayList;
 
 /**
- * Receives notifications from a {@link UnoView}.
+ * Receives notifications from a {@link View}.
  * <p>
- * The Controller implements this interface and registers with {@link UnoView#addListener}. The UnoView
+ * The Controller implements this interface and registers with {@link View#addListener}. The View
  * only calls these methods; it never imports any model code.
  * <p>
  * All calls are made on the thread that performed the action.
@@ -17,25 +17,23 @@ import java.util.ArrayList;
 public interface ViewListener {
     void onNewGameClick(ArrayList<Player> players);
 
-    void onQuitClick();
+    void onQuitFromGame();
 
+    void onQuitFromNextRoundMenu();
 
+    void onQuitFromGameOverMenu();
 
+    void onNextRoundClick();
 
+    void onResetGameClick();
 
+    void onClickCard(Card card);
 
+    void onClickDrawPile();
 
-    void onCardClick(Card card, string name);
+    void onClickPass();
 
-    void onChooseColor(CardColor color)
-
-    void onGameStart(int numPlayers);
-
-    void onGameQuit();
-
-    void onDrawClick();
+    void onClickChooseColor(CardColor color);
 
     void onUnoClick();
-
-
 }
