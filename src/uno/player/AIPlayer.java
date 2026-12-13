@@ -1,13 +1,105 @@
 package uno.player;
 
+import uno.cards.Card;
+import uno.cards.CardColor;
+import uno.cards.CardValue;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A computer-controlled player with a simple strategy that always makes legal moves.
+ * <p>
+ * This class only makes decisions. {@code uno.game.Game#takeAITurn()} asks it what to do and
+ * then carries out the move.
+ */
 public class AIPlayer extends Player {
 
+    /**
+     * Creates an AI player with an empty hand.
+     *
+     * @param name the name shown in the user interface
+     */
     public AIPlayer(String name) {
         super(name);
     }
 
+    /**
+     * Returns {@code false}: AI players are never human.
+     *
+     * @return {@code false}: AI players are never human
+     */
     @Override
-    boolean isHuman() {
+    public boolean isHuman() {
         return false;
+    }
+
+    /**
+     * Picks a card to play from the cards that are currently playable.
+     * <p>
+     * Priority: an action card (Skip, Reverse, Draw Two) first, then a number card (including 0),
+     * and a wild card only if nothing else is playable. Within a group, the first card in the list wins.
+     *
+     * @param playableCards the cards the AI may legally play this turn, in hand order
+     * @return the card to play, or {@code null} if {@code playableCards} is empty
+     */
+    public Card chooseCard(List<Card> playableCards) {
+        for (Card card : playableCards) {
+            if (CardValue.ACTIONS.contains(card.getValue())) {
+                return card;
+            }
+        }
+
+        for (Card card : playableCards) {
+            CardValue value = card.getValue();
+            if (CardValue.NUMBERS.contains(value) || value == CardValue.ZERO) {
+                return card;
+            }
+        }
+
+        for (Card card : playableCards) {
+            if (CardValue.WILDS.contains(card.getValue())) {
+                return card;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Chooses the color to switch to after playing a wild card: the color the AI holds the most
+     * cards of. Wild cards in the hand are not counted. A tie goes to the color listed first in
+     * {@link CardColor#COLORS} (Red, Yellow, Blue, Green).
+     *
+     * @return the chosen color; {@link CardColor#RED} if the hand holds no colored cards. Never {@link CardColor#NONE}.
+     */
+    public CardColor chooseWildColor() {
+        Map<CardColor, Integer> colorCounts = new EnumMap<>(CardColor.class);
+        for (Card card : getHand().getCards()) {
+            if (!card.isWild() && card.getColor() != CardColor.NONE) {
+                colorCounts.merge(card.getColor(), 1, Integer::sum);
+            }
+        }
+
+        CardColor best = CardColor.RED;
+        int bestCount = 0;
+        for (CardColor color : CardColor.COLORS) {
+            int count = colorCounts.getOrDefault(color, 0);
+            if (count > bestCount) {
+                best = color;
+                bestCount = count;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Decides whether to play a card the AI just drew that turned out to be playable.
+     *
+     * @param drawnCard the card that was drawn
+     * @return {@code true}: this strategy always plays it
+     */
+    public boolean shouldPlayDrawnCard(Card drawnCard) {
+        return true;
     }
 }

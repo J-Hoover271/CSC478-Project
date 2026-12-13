@@ -1,13 +1,26 @@
 package uno.cards;
 
+/**
+ * A Wild Draw Four card: the player chooses the next color, and the next player draws four cards
+ * and loses their turn.
+ */
 public class WildDrawFourCard extends Card {
 
-    WildDrawFourCard(CardColor color, CardValue value) {
-        super(color, value);
+    /**
+     * Creates a Wild Draw Four card. Its printed color is {@link CardColor#NONE}.
+     */
+    public WildDrawFourCard() {
+        super(CardColor.NONE, CardValue.WILD_DRAW_FOUR);
     }
 
+    /**
+     * Makes the next player draw four cards, then skips them.
+     *
+     * @param ctx the round to apply the effect to
+     */
     @Override
-    void play() {
-
+    public void play(CardEffectContext ctx) {
+        ctx.nextPlayerDraws(4);
+        ctx.skipNextPlayer();
     }
 }

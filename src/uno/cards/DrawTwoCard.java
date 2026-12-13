@@ -1,13 +1,27 @@
 package uno.cards;
 
+/**
+ * A colored Draw Two card: the next player draws two cards and loses their turn.
+ */
 public class DrawTwoCard extends Card {
 
-    DrawTwoCard(CardColor color, CardValue value) {
-        super(color, value);
+    /**
+     * Creates a Draw Two card.
+     *
+     * @param color the card's color; one of {@link CardColor#COLORS}
+     */
+    public DrawTwoCard(CardColor color) {
+        super(color, CardValue.DRAW_TWO);
     }
 
+    /**
+     * Makes the next player draw two cards, then skips them.
+     *
+     * @param ctx the round to apply the effect to
+     */
     @Override
-    void play() {
-
+    public void play(CardEffectContext ctx) {
+        ctx.nextPlayerDraws(2);
+        ctx.skipNextPlayer();
     }
 }

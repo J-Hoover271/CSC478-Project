@@ -12,12 +12,15 @@ skinparam PackageBackgroundColor #F8FAFC
 skinparam nodesep 60
 skinparam ranksep 90
 
-package "uno.card" {
+package "uno.cards" {
     enum CardColor {
         RED
         BLUE
         GREEN
         YELLOW
+        NONE
+
+        +getLabel() : String
     }
 
     enum CardValue {
@@ -36,35 +39,60 @@ package "uno.card" {
         DRAW_TWO
         WILD
         WILD_DRAW_FOUR
+
+        +getLabel() : String
+    }
+
+    enum CardPoints {
+        INSTANCE
+
+        +getPoints(card : Card) : int
+    }
+
+    interface CardEffectContext {
+        +skipNextPlayer() : void
+        +reverseDirection() : void
+        +nextPlayerDraws(count : int) : void
     }
 
     abstract class Card {
         -color : CardColor
         -value : CardValue
 
-        +Card(color : CardColor, value : CardValue)
+        ~Card(color : CardColor, value : CardValue)
         +getColor() : CardColor
         +getValue() : CardValue
         +getPoints() : int
         +isWild() : boolean
-        {abstract} +play() : void
+        +toString() : String
+        {abstract} +play(ctx : CardEffectContext) : void
+    }
+    class NumberCard {
+        +NumberCard(color : CardColor, value : CardValue)
+        +play(ctx : CardEffectContext) : void
     }
     class SkipCard {
-        {abstract} +play() : void
+        +SkipCard(color : CardColor)
+        +play(ctx : CardEffectContext) : void
     }
     class ReverseCard {
-        {abstract} +play() : void
+        +ReverseCard(color : CardColor)
+        +play(ctx : CardEffectContext) : void
     }
     class DrawTwoCard {
-        {abstract} +play() : void
+        +DrawTwoCard(color : CardColor)
+        +play(ctx : CardEffectContext) : void
     }
     class WildCard {
-        {abstract} +play() : void
+        +WildCard()
+        +play(ctx : CardEffectContext) : void
     }
     class WildDrawFourCard {
-        {abstract} +play() : void
+        +WildDrawFourCard()
+        +play(ctx : CardEffectContext) : void
     }
 
+        Card <|-- NumberCard
         Card <|-- SkipCard
         Card <|-- ReverseCard
         Card <|-- DrawTwoCard
@@ -73,37 +101,46 @@ package "uno.card" {
 
         Card --> CardColor
         Card --> CardValue
+        Card ..> CardPoints
+        Card ..> CardEffectContext
 }
 
 package "uno.model" {
     class Deck {
-        -cards : List<Card>
+        -deck : List<Card>
 
         +Deck()
+        +Deck(cards : List<Card>)
         +shuffle() : void
         +draw() : Card
         +isEmpty() : boolean
         +restock(cards : List<Card>) : void
+        +size() : int
     }
     class DiscardPile {
-        -cards : List<Card>
+        -discardPile : List<Card>
+        -topCard : Card
         -activeColor : CardColor
 
+        +DiscardPile(deck : Deck)
         +place(card : Card) : void
+        +getDiscardPile() : List<Card>
         +getTopCard() : Card
         +getActiveColor() : CardColor
         +setActiveColor(color : CardColor) : void
         +refillDeck() : List<Card>
     }
     class Hand {
-        -cards : List<Card>
+        -hand : List<Card>
 
+        +Hand()
         +add(card : Card) : void
         +remove(card : Card) : void
         +getCards() : List<Card>
         +getTotalPoints() : int
         +size() : int
         +isEmpty() : boolean
+        +clear() : void
     }
 
         Deck *-left- Card
@@ -111,42 +148,44 @@ package "uno.model" {
         Hand o-- Card
 }
 
-package "uno.players" {
-    abstract class Player {
-        #name : String
-        #hand : Hand
+package "uno.player" {
+    class Player {
+        -name : String
+        -hand : Hand
 
         +Player(name : String)
         +getName() : String
         +getHand() : Hand
-        {abstract} +isHuman() : boolean
-    }
-    class HumanPlayer {
-        {abstract} +isHuman() : boolean
+        +isHuman() : boolean
     }
     class AIPlayer {
-        {abstract} +isHuman() : boolean
+        +AIPlayer(name : String)
+        +isHuman() : boolean
+        +chooseCard(playableCards : List<Card>) : Card
+        +chooseWildColor() : CardColor
+        +shouldPlayDrawnCard(drawnCard : Card) : boolean
     }
 
-        Player <|-right- HumanPlayer
         Player <|-left- AIPlayer
 
         Player *-left- Hand
 }
 
 package "uno.rules" {
-    class Scoreboard {
-        - {static} TARGET_SCORE : int = 500
+    class ScoreBoard {
+        + {static} TARGET_SCORE : int = 500
         - scores : Map<Player, Integer>
 
         + addPoints(winner : Player, players : List<Player>) : int
         + getScore(player : Player) : int
         + hasWinner() : boolean
         + getWinner() : Player
+        + resetScores() : void
     }
     class MoveValidator {
-        +isLegalPlay(card : Card, top : Card, color : CardColor) : boolean
-        +hasPlayableCard(hand : Hand, top : Card, color : CardColor) : boolean
+        +isLegalPlay(card : Card, topCard : Card, activeColor : CardColor) : boolean
+        +hasPlayableCard(hand : Hand, top : Card, activeColor : CardColor) : boolean
+        +getPlayableCards(hand : Hand, top : Card, activeColor : CardColor) : List<Card>
     }
 }
 
@@ -156,31 +195,113 @@ package "uno.game" {
         COUNTER_CLOCKWISE
     }
 
+    interface GameListener {
+        +onStateChanged() : void
+        +onRoundOver(winner : Player, pointsWon : int) : void
+        +onGameOver(winner : Player) : void
+    }
+
     class Game {
         -players : List<Player>
-        -scoreBoard : Scoreboard
-        -validator : MoveValidator
+        -scoreBoard : ScoreBoard
+        -moveValidator : MoveValidator
+        -gameListeners : List<GameListener>
         -currentRound : Round
+
+        +Game(players : List<Player>)
+        +Game(players : List<Player>, scoreBoard : ScoreBoard, moveValidator : MoveValidator)
+        +addListener(listener : GameListener) : void
+        +removeListener(listener : GameListener) : void
+        +start() : void
+        +startNextRound() : void
+        +newGame() : void
+        +playCard(card : Card) : void
+        +drawCard() : void
+        +pass() : void
+        +chooseColor(color : CardColor) : void
+        +takeAITurn() : void
+        +getCurrentRound() : Round
+        +getPlayers() : List<Player>
+        +getScoreBoard() : ScoreBoard
+        +getHumanPlayer() : Player
+        +isRoundOver() : boolean
+        +isGameOver() : boolean
+        +getWinner() : Player
     }
+    enum RoundPhase {
+        AWAITING_PLAY
+        DRAWN_CARD
+        CHOOSING_COLOR
+        ROUND_OVER
+    }
+
+    class TurnManager {
+        -players : List<Player>
+        -currentIndex : int
+        -direction : Direction
+        -skips : int
+
+        +TurnManager(players : List<Player>)
+        +TurnManager(players : List<Player>, startIndex : int)
+        +getCurrentPlayer() : Player
+        +getNextPlayer() : Player
+        +getDirection() : Direction
+        +reverse() : void
+        +skip() : void
+        +endTurn() : void
+        +nextSeat(currentSeat : int, steps : int) : int
+    }
+
     class Round {
+        + {static} HAND_SIZE : int = 10
         -players : List<Player>
         -deck : Deck
         -discardPile : DiscardPile
-        -direction : Direction
+        -moveValidator : MoveValidator
+        -turnManager : TurnManager
+        -winner : Player
+        -phase : RoundPhase
+        -drawnCard : Card
+        -pendingWild : Card
 
+        +Round(players : List<Player>, validator : MoveValidator)
+        ~Round(players : List<Player>, validator : MoveValidator, deck : Deck)
+        +getPhase() : RoundPhase
+        +getCurrentPlayer() : Player
+        +getDirection() : Direction
+        +getTopCard() : Card
+        +getActiveColor() : CardColor
+        +getDeckSize() : int
+        +getPlayers() : List<Player>
+        +getDrawnCard() : Card
+        +getWinner() : Player
+        +isPlayable(card : Card) : boolean
+        +getPlayableCards() : List<Card>
+        +playCard(card : Card) : void
+        +drawCard() : void
+        +pass() : void
+        +chooseColor(color : CardColor) : void
+        +skipNextPlayer() : void
+        +reverseDirection() : void
+        +nextPlayerDraws(count : int) : void
     }
 
         Game *-- Round
-        Game *-right- Scoreboard
+        Game *-right- ScoreBoard
         Game *-- Player
         Game -right-> MoveValidator
+        Game --> GameListener : notifies
 
 
         Round *-- Deck
         Round *-- DiscardPile
         Round --> Player
         Round -up-> MoveValidator
-        Round -left-> Direction
+        Round *-- TurnManager
+        Round --> RoundPhase
+        Round ..|> CardEffectContext
+        TurnManager -left-> Direction
+        TurnManager --> Player
 }
 
 package "uno.app" {
