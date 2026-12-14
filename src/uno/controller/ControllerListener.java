@@ -50,7 +50,8 @@ public interface ControllerListener {
 
     void showChosenColor();
 
-    void updateScores();
+    // updates one score
+    void updateScore(Player player, int newScore);
 
     void showUnoCalled(Player player);
 
