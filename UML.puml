@@ -159,11 +159,16 @@ package "uno.player" {
         +isHuman() : boolean
     }
     class AIPlayer {
+        + {static} CALL_UNO_CHANCE : double = 0.75
+        -random : Random
+
         +AIPlayer(name : String)
+        +AIPlayer(name : String, random : Random)
         +isHuman() : boolean
         +chooseCard(playableCards : List<Card>) : Card
         +chooseWildColor() : CardColor
         +shouldPlayDrawnCard(drawnCard : Card) : boolean
+        +shouldCallUno() : boolean
     }
 
         Player <|-left- AIPlayer
@@ -199,7 +204,25 @@ package "uno.game" {
         +onStateChanged() : void
         +onRoundOver(winner : Player, pointsWon : int) : void
         +onGameOver(winner : Player) : void
+        +onCardDealt(player : Player, card : Card) : void
+        +onCardDrawn(player : Player, card : Card) : void
+        +onCardPlayed(player : Player, card : Card) : void
+        +onAwaitingColor(player : Player) : void
+        +onColorChosen(player : Player, color : CardColor) : void
+        +onAwaitingPlayOrPass(player : Player, drawn : Card) : void
+        +onUnoCalled(player : Player) : void
+        +onUnoCaught(caught : Player, catcher : Player) : void
+        +onTurnChanged(current : Player) : void
     }
+
+    interface RoundEvent <<sealed>> {
+    }
+    note right of RoundEvent
+        records: Dealt, Drawn, Played,
+        UnoCalled, UnoCaught, TurnChanged,
+        AwaitingColor, AwaitingPlayOrPass,
+        ColorChosen
+    end note
 
     class Game {
         -players : List<Player>
@@ -219,6 +242,8 @@ package "uno.game" {
         +drawCard() : void
         +pass() : void
         +chooseColor(color : CardColor) : void
+        +callUno(player : Player) : void
+        +catchUno(catcher : Player) : void
         +takeAITurn() : void
         +getCurrentRound() : Round
         +getPlayers() : List<Player>
@@ -254,6 +279,8 @@ package "uno.game" {
 
     class Round {
         + {static} HAND_SIZE : int = 10
+        + {static} UNO_PENALTY : int = 2
+        -pendingEvents : List<RoundEvent>
         -players : List<Player>
         -deck : Deck
         -discardPile : DiscardPile
@@ -263,6 +290,7 @@ package "uno.game" {
         -phase : RoundPhase
         -drawnCard : Card
         -pendingWild : Card
+        -unoAtRisk : Player
 
         +Round(players : List<Player>, validator : MoveValidator)
         ~Round(players : List<Player>, validator : MoveValidator, deck : Deck)
@@ -281,6 +309,11 @@ package "uno.game" {
         +drawCard() : void
         +pass() : void
         +chooseColor(color : CardColor) : void
+        +getUnoAtRisk() : Player
+        +canCallUno(player : Player) : boolean
+        +callUno(player : Player) : void
+        +catchUno(catcher : Player) : void
+        ~takeEvents() : List<RoundEvent>
         +skipNextPlayer() : void
         +reverseDirection() : void
         +nextPlayerDraws(count : int) : void
@@ -300,6 +333,8 @@ package "uno.game" {
         Round *-- TurnManager
         Round --> RoundPhase
         Round ..|> CardEffectContext
+        Round --> RoundEvent : queues
+        Game ..> RoundEvent : forwards
         TurnManager -left-> Direction
         TurnManager --> Player
 }
