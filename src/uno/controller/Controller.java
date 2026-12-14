@@ -7,6 +7,8 @@ import uno.view.ViewListener;
 import uno.view.View;
 import uno.player.Player;
 import uno.cards.Card;
+import uno.player.Player;
+import uno.rules.ScoreBoard;
 
 import java.util.ArrayList;
 
@@ -40,7 +42,8 @@ class Controller implements GameListener, ViewListener {
         // unused at the moment
     }
     public void onRoundOver(Player winner, int pointsWon) {
-        view.updateScores();
+        int winnerScore = game.getScoreBoard().getScore(winner);
+        view.updateScore(winner, winnerScore);
         view.showRoundOver(winner, pointsWon);
     }
 
