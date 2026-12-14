@@ -13,17 +13,18 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
-import uno.app.ViewListener;
 import uno.cards.Card;
 import uno.cards.CardColor;
 import uno.cards.CardValue;
+import uno.controller.ControllerListener;
 import uno.player.AIPlayer;
 import uno.player.Player;
 import java.util.ArrayList;
 import java.util.List;
 
-public class View  {
+public class View implements ControllerListener {
 
     private Stage primaryStage;
     private Scene scene1;
@@ -32,24 +33,32 @@ public class View  {
     private HBox op1Hand;
     private VBox op2Hand;
     private VBox op3Hand;
-    private List<Player> players;
+    private ArrayList<Player> players;
+    private Label Score;
+    private Label op1Score;
+    private Label op2Score;
+    private Label op3Score;
+    private Rectangle drawPile;
 
-    private final List<uno.app.ViewListener> viewListeners = new ArrayList<>();
+
+    private final List<uno.view.ViewListener> viewListeners = new ArrayList<>();
+
     /**
      * Registers a listener to be told about changes.
      *
-     * @param listener the listener to add
+     * @param viewListener the listener to add
      */
-    public void addListener(uno.app.ViewListener listener) {
-        viewListeners.add(listener);
+    public void addListener(uno.view.ViewListener viewListener) {
+        viewListeners.add(viewListener);
     }
+
     /**
      * Stops notifying a listener.
      *
-     * @param listener the listener to remove
+     * @param viewListener the listener to remove
      */
-    public void removeListener(uno.app.ViewListener listener) {
-        viewListeners.remove(listener);
+    public void removeListener(uno.view.ViewListener viewListener) {
+        viewListeners.remove(viewListener);
     }
 
     public void start(Stage primaryStage) {
@@ -59,7 +68,7 @@ public class View  {
         scene2 = createScene2();
 
         //temp set to scene 2 for testing;
-        primaryStage.setScene(scene1);
+        primaryStage.setScene(scene2);
         primaryStage.setResizable(false);
         primaryStage.show();
     }
@@ -92,8 +101,8 @@ public class View  {
                 Player AI = new AIPlayer("Opponent" + (i + 1));
                 players.add(AI);
             }
-            for (uno.app.ViewListener start : viewListeners) {
-                start.onGameStart(players);
+            for (uno.view.ViewListener start : viewListeners) {
+                start.onNewGameClick(players);
             }
             System.out.println(players.size());
             System.out.println("button clicked");
@@ -133,17 +142,18 @@ public class View  {
         Button quit = new Button("Quit");
         quit.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
         quit.setOnAction(e -> {
-            for (uno.app.ViewListener quitButton : viewListeners) {
-                quitButton.onGameQuit();
+            for (uno.view.ViewListener quitButton : viewListeners) {
+                quitButton.onQuitFromGame();
+
             }
         });
 
         Label header = new Label("UNO");
         header.setStyle("-fx-font-size: 40; -fx-font-weight: bold; -fx-text-fill: #B89B5E; ");
 
-        //Need to add scores for opponents
-        Label myScore = new Label("SCORE: 0");
-        myScore.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        //Player (user) score
+        Score = new Label("Score: = 0");
+        Score.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
 
 
         //hardcode the button to only have the rules functionable when its currently the users turn.
@@ -173,7 +183,7 @@ public class View  {
 
         VBox rightSide = new VBox(10);
         rightSide.setAlignment(Pos.TOP_RIGHT);
-        rightSide.getChildren().addAll(myScore, rules);
+        rightSide.getChildren().addAll(Score, rules);
         headerPane.setLeft(quit);
         headerPane.setCenter(header);
         headerPane.setRight(rightSide);
@@ -190,7 +200,7 @@ public class View  {
         Button uno = new Button("UNO");
         uno.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
         uno.setOnAction(e -> {
-            for (uno.app.ViewListener playerUNO : viewListeners) {
+            for (uno.view.ViewListener playerUNO : viewListeners) {
                 playerUNO.onUnoClick();
             }
         });
@@ -209,7 +219,7 @@ public class View  {
         op1Labels.setAlignment(Pos.CENTER);
         Label opponent1 = new Label("Opponent 1");
         opponent1.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
-        Label op1Score = new Label("SCORE: 0");
+        op1Score = new Label("SCORE: 0");
         op1Score.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: Black;");
         op1Labels.getChildren().addAll(opponent1, op1Score);
 
@@ -219,15 +229,15 @@ public class View  {
         op1Section.getChildren().addAll(op1Labels, op1Hand);
 
         //Draw Card Deck
-        Rectangle drawPile = new Rectangle(50, 80);
+        drawPile = new Rectangle(50, 80);
         Label draw = new Label("Draw Pile");
         draw.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
         drawPile.setStroke(Color.BLACK);
         drawPile.setStrokeWidth(4);
         drawPile.setFill(Color.WHITE);
         drawPile.setOnMouseClicked(e -> {
-            for (uno.app.ViewListener drawCard : viewListeners) {
-                drawCard.onDrawClick();
+            for (uno.view.ViewListener drawCard : viewListeners) {
+                drawCard.onClickDrawPile();
             }
         });
 
@@ -262,7 +272,7 @@ public class View  {
         op2Labels.setAlignment(Pos.CENTER);
         Label opponent2 = new Label("Opponent 2");
         opponent2.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
-        Label op2Score = new Label("Score: 0");
+        op2Score = new Label("Score: 0");
         op2Score.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: Black;");
         op2Labels.getChildren().addAll(opponent2, op2Score);
 
@@ -282,7 +292,7 @@ public class View  {
         op3Labels.setAlignment(Pos.CENTER);
         Label opponent3 = new Label("Opponent 3");
         opponent3.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
-        Label op3Score = new Label("Score: 0");
+        op3Score = new Label("Score: 0");
         op3Score.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: Black;");
         op3Labels.getChildren().addAll(opponent3, op3Score);
 
@@ -313,7 +323,57 @@ public class View  {
         primaryStage.setScene(scene2);
     }
 
-    public void addCardToHand( Player player, Card card) {
+    @Override
+    public void showMainMenu() {
+
+    }
+
+    @Override
+    public void showNewRoundState() {
+
+    }
+
+    @Override
+    public void hideRoundOver() {
+
+    }
+
+    @Override
+    public void showNewGameState() {
+
+    }
+
+    @Override
+    public void showGameOver(Player winner) {
+
+    }
+
+    @Override
+    public void hideGameOver() {
+
+    }
+
+    @Override
+    public void showRoundOver(Player winner, int pointsWon) {
+
+    }
+
+    @Override
+    public void handToDiscard(Player player, Card card) {
+
+    }
+
+    @Override
+    public void showColorPrompt() {
+
+    }
+
+    @Override
+    public void showPassPrompt() {
+
+    }
+
+    public void addCardToHand(Player player, Card card) {
 
         if (player == players.get(0)) {
             Rectangle addPlayerCard = new Rectangle(50, 80);
@@ -322,7 +382,8 @@ public class View  {
 
             //retrieves the card's color
             CardColor cardColor = card.getColor();
-            //first determines if the players card is wild and then updates the cards color accordingly.
+
+            //first determines if the players card is wild and then updates the card colors accordingly.
             if (card.isWild()) {
                 addPlayerCard.setFill(Color.WHITE);
             } else {
@@ -330,20 +391,47 @@ public class View  {
                     case RED -> addPlayerCard.setFill(Color.RED);
                     case BLUE -> addPlayerCard.setFill(Color.BLUE);
                     case GREEN -> addPlayerCard.setFill(Color.GREEN);
-                    case YELLOW ->  addPlayerCard.setFill(Color.YELLOW);
+                    case YELLOW -> addPlayerCard.setFill(Color.YELLOW);
                 }
             }
 
             //retrieves the cards value
             CardValue cardValue = card.getValue();
+            String valueText = "";
+            switch (cardValue) {
+                case ZERO -> valueText = "0";
+                case ONE -> valueText = "1";
+                case TWO -> valueText = "2";
+                case THREE -> valueText = "3";
+                case FOUR -> valueText = "4";
+                case FIVE -> valueText = "5";
+                case SIX -> valueText = "6";
+                case SEVEN -> valueText = "7";
+                case EIGHT -> valueText = "8";
+                case NINE -> valueText = "9";
+                case WILD -> valueText = "Wild";
+                case SKIP -> valueText = "Skip";
+                case DRAW_TWO -> valueText = "+2";
+                case WILD_DRAW_FOUR -> valueText = "+4";
+                case REVERSE -> valueText = "Rev";
+            }
+
+            //allows for the string values to display on the card
+            Text displayValue = new Text(valueText);
+
+            //The card with its appropriate properties are shown in the players hand.
+            StackPane displayCard = new StackPane();
+            displayCard.getChildren().addAll(addPlayerCard, displayValue);
 
 
-            playerHand.getChildren().add(addPlayerCard);
-            addPlayerCard.setOnMouseClicked(e -> {
+            //Tells the controller when the user selects a card.
+            playerHand.getChildren().add(displayCard);
+            displayCard.setOnMouseClicked(e -> {
                 for (ViewListener clickCard : viewListeners) {
-                    clickCard.onCardClick(card);
+                    clickCard.onClickCard(card);
                 }
             });
+            //displays a card in the appropriate opponents hand.
         } else if (players.size() > 1 && player == players.get(1)) {
             Rectangle addOp1Card = new Rectangle(50, 80);
             addOp1Card.setStroke(Color.BLACK);
@@ -365,6 +453,71 @@ public class View  {
             addOp3Card.setFill(Color.WHITE);
             op3Hand.getChildren().add(addOp3Card);
         }
+    }
+
+    //Enables and disables the players hand depending on if it's their turn or not.
+    //This means the player loses the card and draw click function until it's their turn.
+    @Override
+    public void updateTurn(Player current) {
+
+        if (current == players.get(0)) {
+            playerHand.setDisable(false);
+            drawPile.setDisable(false);
+
+        } else {
+
+            playerHand.setDisable(true);
+            drawPile.setDisable(true);
+        }
+    }
+
+    @Override
+    public void hidePassPrompt() {
+
+    }
+
+    @Override
+    public void hideColorPrompt() {
+
+    }
+
+    @Override
+    public void showChosenColor() {
+
+    }
+
+    //Displays updated player's score depending on who won the round.
+    @Override
+    public void updateScore(Player player, int newScore) {
+
+        if (player == players.get(0)) {
+            Score.setText("Score = " + newScore);
+
+        } else if (players.size() > 1 && player == players.get(1)) {
+            op1Score.setText("Score = " + newScore);
+
+        } else if (players.size() > 2 && player == players.get(2)) {
+            op2Score.setText("Score = " + newScore);
+
+        } else if (players.size() > 3 && player == players.get(3)) {
+            op3Score.setText("Score = " + newScore);
+        }
+    }
+
+
+    @Override
+    public void showUnoCalled(Player player) {
+
+    }
+
+    @Override
+    public void showUnoCaught(Player caught, Player catcher) {
+
+    }
+
+    @Override
+    public void showError(String message) {
+
     }
 
 }
