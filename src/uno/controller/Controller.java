@@ -94,6 +94,9 @@ public class Controller implements GameListener, ViewListener {
 
     public void onTurnChanged(Player current) {
         view.updateTurn(current);
+        if (!current.isHuman()) {
+            game.takeAITurn();
+        }
     }
 
     // ---------------------------------------------------------

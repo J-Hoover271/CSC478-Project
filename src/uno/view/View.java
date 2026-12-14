@@ -7,10 +7,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
@@ -22,7 +19,6 @@ import uno.controller.ControllerListener;
 import uno.player.AIPlayer;
 import uno.player.Player;
 import java.util.ArrayList;
-import java.util.List;
 
 public class View implements ControllerListener {
 
@@ -34,17 +30,32 @@ public class View implements ControllerListener {
     // related to gameScene
     private Scene gameScene;
     private HBox playerHand;
-    private HBox op1Hand;
+    private HBox leftOpponentHand;
     private VBox op2Hand;
     private VBox op3Hand;
     private ArrayList<Player> players;
-    private Label Score;
-    private Label op1Score;
+    private Player currentPlayer;
+    private Label humanScore;
+    private Label leftOpponentScore;
     private Label op2Score;
     private Label op3Score;
-    private Rectangle drawPile;
 
     private ViewListener controller;
+
+    private static final String GAME_RULES = """
+        1. 108-card deck, 2 - 4 players, 10 cards dealt per hand.
+        
+        2. Playing a turn. On your turn, play a card that matches the top card of the discard pile \
+        by color or by number/symbol, or play a Wild card. If you can't (or don't want to) play, \
+        draw one card: if it can be played you may play it or keep it, otherwise your turn ends.
+        
+        3. Rounds. A round ends as soon as a player discards their last card. Every other player's remaining \
+        cards are given to the winner and counted as points. \
+        Rounds continue until a player reaches 500 points.
+        
+        4. The card values is as follows: Numbered card (0-9): \
+        Face value, Draw Two/Skip/Reverse: 20 points each, Wild/Wild Draw Four: 50 points each
+        """;
 
     /**
      * Registers a listener to be told about changes.
@@ -68,19 +79,26 @@ public class View implements ControllerListener {
         this.primaryStage = primaryStage;
 
         mainMenuScene = buildMainMenu();
+        loadStylesheet(mainMenuScene);
         gameScene = createGameScene();
+        loadStylesheet(gameScene);
         setSceneMainMenu();
+    }
+
+    private void loadStylesheet(Scene scene) {
+        String css = getClass().getResource("styles.css").toExternalForm();
+        scene.getStylesheets().add(css);
     }
 
     private Label buildUnoLabel() {
         Label unoLabel = new Label("UNO");
-        unoLabel.setStyle("-fx-text-fill: #B89B5E; -fx-font-size: 30px; -fx-font-weight: bold;");
+        unoLabel.getStyleClass().add("uno-label");
         return unoLabel;
     }
 
     private ComboBox<Integer> buildNumOpponentsComboBox() {
         ComboBox<Integer> comboBox = new ComboBox<>();
-        comboBox.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
+        comboBox.getStyleClass().add("simple-button");
         comboBox.getItems().addAll(1, 2, 3);
         comboBox.setValue(1);
         return comboBox;
@@ -88,13 +106,13 @@ public class View implements ControllerListener {
 
     private Label buildSelectOpponentsLabel() {
         Label label = new Label("Select Number of Opponents");
-        label.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        label.getStyleClass().add("select-opponents-label");
         return label;
     }
 
     private Button buildStartButton(ComboBox<Integer> comboBox) {
         Button button = new Button("Start");
-        button.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
+        button.getStyleClass().add("simple-button");
 
         button.setOnAction(e -> {
             players = new ArrayList<>();
@@ -113,98 +131,104 @@ public class View implements ControllerListener {
     }
 
     private Scene buildMainMenu() {
-
-        Label unoLabel = buildUnoLabel();
-
-        Label selectOppsLabel = buildSelectOpponentsLabel();
-
         ComboBox<Integer> numOpponentsComboBox = buildNumOpponentsComboBox();
-
-        //Start Button
         Button startButton = buildStartButton(numOpponentsComboBox);
 
-        VBox vbox = new VBox(30, unoLabel, selectOppsLabel, numOpponentsComboBox, startButton);
-        vbox.setPadding(new Insets(20));
-        vbox.setAlignment(Pos.CENTER);
+        VBox root = new VBox(30, buildUnoLabel(), buildSelectOpponentsLabel(), numOpponentsComboBox, startButton);
+        root.setPadding(new Insets(20));
+        root.setAlignment(Pos.CENTER);
+        root.getStyleClass().add("red-background");
 
-
-
-        BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: #963A3A;");
-        root.setCenter(vbox);
-
-
-
-
-
-
-
-        return new Scene(root, 500, 500);;
+        return new Scene(root, 500, 500);
     }
 
     private void setSceneMainMenu() {
         primaryStage.setScene(mainMenuScene);
-        primaryStage.setResizable(false);
+        // primaryStage.setResizable(false);
         primaryStage.show();
     }
 
+    private void setSceneGame() {
+        primaryStage.setScene(gameScene);
+        primaryStage.show();
+    }
 
-    //scene2
-    public Scene createGameScene() {
-
-        BorderPane game = new BorderPane();
-        game.setStyle("-fx-background-color: #963A3A;");
-
-        BorderPane headerPane = new BorderPane();
-        game.setTop(headerPane);
-        headerPane.setPadding(new Insets(10));
-
-        Button quit = new Button("Quit");
-        quit.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
-        quit.setOnAction(e -> {
+    private Button buildQuitButton() {
+        Button quitButton = new Button("Quit");
+        quitButton.getStyleClass().add("simple-button");
+        quitButton.setOnAction(e -> {
             controller.onQuitFromGame();
         });
+        return quitButton;
+    }
 
-        Label header = new Label("UNO");
-        header.setStyle("-fx-font-size: 40; -fx-font-weight: bold; -fx-text-fill: #B89B5E; ");
+    private Alert buildRulesAlert() {
+        Alert rulesInfo = new Alert(Alert.AlertType.INFORMATION);
+        rulesInfo.setTitle("Rules");
+        rulesInfo.setHeaderText("The Rules to UNO");
 
-        //Player (user) score
-        Score = new Label("Score: = 0");
-        Score.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        rulesInfo.setContentText(GAME_RULES);
 
+        rulesInfo.showAndWait();
+        return rulesInfo;
+    }
 
+    private Button buildRulesButton() {
         //hardcode the button to only have the rules functionable when its currently the users turn.
         //Need to create event handler for controller to pause the game when rules button is clicked??
-        Button rules = new Button("Rules");
-        rules.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
-        rules.setOnAction(e -> {
-            Alert rulesInfo = new Alert(Alert.AlertType.INFORMATION);
-            rulesInfo.setTitle("Rules");
-            rulesInfo.setHeaderText("The Rules to UNO");
-
-            rulesInfo.setContentText(
-                    "1. 108-card deck, 2 - 4 players, 10 cards dealt per hand.\n\n" +
-                            "2. Playing a turn. On your turn, play a card that matches the top card of the discard pile " +
-                            "by color or by number/symbol, or play a Wild card. If you can't (or don't want to) play, " +
-                            "draw one card: if it can be played you may play it or keep it, " +
-                            "otherwise your turn ends.\n\n" +
-                            "3. Rounds. A round ends as soon as a player discards their last card. Every other player's remaining " +
-                            "cards are given to the winner and counted as points. " +
-                            "Rounds continue until a player reaches 500 points.\n\n" +
-                            "4. The card values is as follows: Numbered card (0-9): Face value, Draw Two/Skip/Reverse: 20 points each, Wild/Wild Draw Four: 50 points each"
-            );
-
-            rulesInfo.showAndWait();
-
+        Button rulesButton = new Button("Rules");
+        rulesButton.getStyleClass().add("simple-button");
+        rulesButton.setOnAction(e -> {
+            Alert rulesInfo = buildRulesAlert();
         });
+        return rulesButton;
+    }
 
-        VBox rightSide = new VBox(10);
-        rightSide.setAlignment(Pos.TOP_RIGHT);
-        rightSide.getChildren().addAll(Score, rules);
-        headerPane.setLeft(quit);
+    private BorderPane buildGameHeader() {
+        BorderPane headerPane = new BorderPane();
+        headerPane.setPadding(new Insets(10));
+        headerPane.setLeft(buildQuitButton());
+        Label header = buildUnoLabel();
         headerPane.setCenter(header);
-        headerPane.setRight(rightSide);
+        headerPane.setRight(buildGameHeaderRight());
+        // headerPane.maxHeight(20);
+        return headerPane;
+    }
+
+    private VBox buildGameHeaderRight() {
+        VBox rightSide = new VBox(10, humanScore, buildRulesButton());
+        rightSide.setAlignment(Pos.TOP_RIGHT);
         BorderPane.setAlignment(rightSide, Pos.TOP_RIGHT);
+        return rightSide;
+    }
+
+    private VBox buildPileVBox(String name) {
+        Rectangle pile = new Rectangle(50, 80);
+        pile.setStroke(Color.BLACK);
+        pile.setStrokeWidth(4);
+        pile.setFill(Color.WHITE);
+
+        if (name == "Draw Pile") {
+            pile.setOnMouseClicked(e -> {
+                // we don't want to send this event if it isn't
+                // the player's turn
+                if (currentPlayer.isHuman()) {
+                    controller.onClickDrawPile();
+                }
+            });
+        }
+
+        Label label = new Label(name);
+        label.getStyleClass().add("regular-label");
+
+        VBox vbox = new VBox(10, pile, label);
+        vbox.setAlignment(Pos.CENTER);
+        return vbox;
+    }
+
+    private VBox buildHumanArea() {
+        humanScore = new Label("Score: = 0");
+        humanScore.getStyleClass().add("regular-label");
 
         //Player Hand (user)
         playerHand = new HBox(1);
@@ -212,73 +236,42 @@ public class View implements ControllerListener {
         playerHand.setSpacing(-20);
 
         Label myHand = new Label("Your Hand");
-        myHand.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        myHand.getStyleClass().add("regular-label");
 
-        Button uno = new Button("UNO");
-        uno.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
-        uno.setOnAction(e -> {
-            for (uno.view.ViewListener playerUNO : viewListeners) {
-                playerUNO.onUnoClick();
-            }
+        Button unoButton = new Button("UNO");
+        unoButton.getStyleClass().add("simple-button");
+        unoButton.setOnAction(e -> {
+            controller.onUnoClick();
         });
 
         VBox playerSection = new VBox(10);
         playerSection.setAlignment(Pos.CENTER);
-        playerSection.getChildren().addAll(playerHand, myHand, uno);
+        playerSection.getChildren().addAll(playerHand, myHand, unoButton);
+        return playerSection;
+    }
 
+    private VBox buildLeftOpponentArea() {
         //Opponent 1 Hand
-        op1Hand = new HBox(1);
-        op1Hand.setAlignment(Pos.CENTER);
-        op1Hand.setSpacing(-20);
+        leftOpponentHand = new HBox(1);
+        leftOpponentHand.setAlignment(Pos.CENTER);
+        leftOpponentHand.setSpacing(-20);
 
         //op1 labels
-        VBox op1Labels = new VBox(5);
-        op1Labels.setAlignment(Pos.CENTER);
         Label opponent1 = new Label("Opponent 1");
-        opponent1.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
-        op1Score = new Label("SCORE: 0");
-        op1Score.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: Black;");
-        op1Labels.getChildren().addAll(opponent1, op1Score);
+        opponent1.getStyleClass().add("regular-label");
+        leftOpponentScore = new Label("SCORE: 0");
+        leftOpponentScore.getStyleClass().add("regular-label");
+        VBox leftOpponentLabels = new VBox(5, opponent1,leftOpponentScore);
+        leftOpponentLabels.setAlignment(Pos.CENTER);
 
         //Opponent 1 section.
         VBox op1Section = new VBox(10);
         op1Section.setAlignment(Pos.CENTER);
-        op1Section.getChildren().addAll(op1Labels, op1Hand);
+        op1Section.getChildren().addAll(leftOpponentLabels, leftOpponentHand);
+        return op1Section;
+    }
 
-        //Draw Card Deck
-        drawPile = new Rectangle(50, 80);
-        Label draw = new Label("Draw Pile");
-        draw.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
-        drawPile.setStroke(Color.BLACK);
-        drawPile.setStrokeWidth(4);
-        drawPile.setFill(Color.WHITE);
-        drawPile.setOnMouseClicked(e -> {
-            for (uno.view.ViewListener drawCard : viewListeners) {
-                drawCard.onClickDrawPile();
-            }
-        });
-
-        VBox drawCards = new VBox(10);
-        drawCards.setAlignment(Pos.CENTER);
-        drawCards.getChildren().addAll(drawPile, draw);
-
-        //Discard Pile Deck
-        Rectangle discardPile = new Rectangle(50, 80);
-        Label discard = new Label("Discard Pile");
-        discard.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
-        discardPile.setStroke(Color.BLACK);
-        discardPile.setStrokeWidth(4);
-        discardPile.setFill(Color.WHITE);
-
-        VBox discardCard = new VBox(10);
-        discardCard.setAlignment(Pos.CENTER);
-        discardCard.getChildren().addAll(discardPile, discard);
-
-        //Places both decks next to each other in the center.
-        HBox cardPiles = new HBox(70);
-        cardPiles.setAlignment(Pos.CENTER);
-        cardPiles.getChildren().addAll(drawCards, discardCard);
-
+    private VBox buildTopOpponentArea() {
         //Opponent 2 Hand
         op2Hand = new VBox(1);
         op2Hand.setAlignment(Pos.CENTER);
@@ -288,9 +281,9 @@ public class View implements ControllerListener {
         VBox op2Labels = new VBox(5);
         op2Labels.setAlignment(Pos.CENTER);
         Label opponent2 = new Label("Opponent 2");
-        opponent2.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        opponent2.getStyleClass().add("regular-label");
         op2Score = new Label("Score: 0");
-        op2Score.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        op2Score.getStyleClass().add("regular-label");
         op2Labels.getChildren().addAll(opponent2, op2Score);
 
         //opponent 2 section
@@ -298,7 +291,10 @@ public class View implements ControllerListener {
         op2Section.setSpacing(10);
         op2Section.setAlignment(Pos.CENTER_LEFT);
         op2Section.getChildren().addAll(op2Hand, op2Labels);
+        return op2Section;
+    }
 
+    private VBox buildRightOpponentArea() {
         //Opponent 3 Hand
         op3Hand = new VBox(1);
         op3Hand.setAlignment(Pos.CENTER);
@@ -308,9 +304,9 @@ public class View implements ControllerListener {
         VBox op3Labels = new VBox(5);
         op3Labels.setAlignment(Pos.CENTER);
         Label opponent3 = new Label("Opponent 3");
-        opponent3.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        opponent3.getStyleClass().add("regular-label");
         op3Score = new Label("Score: 0");
-        op3Score.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        op3Score.getStyleClass().add("regular-label");
         op3Labels.getChildren().addAll(opponent3, op3Score);
 
         //opponent 3 section
@@ -318,26 +314,40 @@ public class View implements ControllerListener {
         op3Section.setSpacing(10);
         op3Section.setAlignment(Pos.CENTER_RIGHT);
         op3Section.getChildren().addAll(op3Hand, op3Labels);
+        return op3Section;
+    }
 
+    public Scene createGameScene() {
+        //Draw Card Deck
+        VBox drawPileVBox = buildPileVBox("Draw Pile"); // adds the event automatically
+        VBox discardPileVBox = buildPileVBox("Discard Pile");
 
-        VBox main = new VBox(120);
-        main.setAlignment(Pos.CENTER);
-        main.setSpacing(60);
-        main.getChildren().addAll(op1Section, cardPiles, playerSection);
+        //Places both decks next to each other in the center.
+        HBox cardPiles = new HBox(70, drawPileVBox, discardPileVBox);
+        cardPiles.setAlignment(Pos.CENTER);
 
-        game.setCenter(main);
-        game.setLeft(op2Section);
-        game.setRight(op3Section);
+        VBox playerArea = buildHumanArea();
+        VBox leftOpponentArea = buildLeftOpponentArea();
+        VBox topOpponentArea = buildTopOpponentArea();
+        VBox rightOpponentArea = buildRightOpponentArea();
 
-        scene2 = new Scene(game, 1000, 700);
-        primaryStage.setScene(scene2);
-        return scene2;
+        BorderPane gameArea = new BorderPane(cardPiles, leftOpponentArea, rightOpponentArea, playerArea, topOpponentArea);
+
+        BorderPane header = buildGameHeader();
+        VBox vbox = new VBox(20, header, gameArea);
+        vbox.getStyleClass().add("red-background");
+        VBox.setVgrow(header, Priority.NEVER);
+        VBox.setVgrow(gameArea, Priority.ALWAYS);
+        // vbox.setSpacing(20);
+        VBox.setVgrow(header, Priority.NEVER);
+
+        gameScene = new Scene(vbox, 1000, 700);
+        return gameScene;
     }
 
     @Override
     public void showMainMenu() {
-        primaryStage.setScene(mainMenuScene);
-        primaryStage.show();
+        setSceneMainMenu();
     }
 
     @Override
@@ -352,8 +362,7 @@ public class View implements ControllerListener {
 
     @Override
     public void showNewGameState() {
-        primaryStage.setScene(mainMenuScene);
-        primaryStage.show();
+        setSceneGame();
     }
 
     @Override
@@ -440,9 +449,7 @@ public class View implements ControllerListener {
             //Tells the controller when the user selects a card.
             playerHand.getChildren().add(displayCard);
             displayCard.setOnMouseClicked(e -> {
-                for (ViewListener clickCard : viewListeners) {
-                    clickCard.onClickCard(card);
-                }
+                controller.onClickCard(card);
             });
             //displays a card in the appropriate opponents hand.
         } else if (players.size() > 1 && player == players.get(1)) {
@@ -450,7 +457,7 @@ public class View implements ControllerListener {
             addOp1Card.setStroke(Color.BLACK);
             addOp1Card.setStrokeWidth(4);
             addOp1Card.setFill(Color.WHITE);
-            op1Hand.getChildren().add(addOp1Card);
+            leftOpponentHand.getChildren().add(addOp1Card);
 
         } else if (players.size() > 2 && player == players.get(2)) {
             Rectangle addOp2Card = new Rectangle(50, 80);
@@ -468,20 +475,9 @@ public class View implements ControllerListener {
         }
     }
 
-    //Enables and disables the players hand depending on if it's their turn or not.
-    //This means the player loses the card and draw click function until it's their turn.
     @Override
     public void updateTurn(Player current) {
-
-        if (current == players.get(0)) {
-            playerHand.setDisable(false);
-            drawPile.setDisable(false);
-
-        } else {
-
-            playerHand.setDisable(true);
-            drawPile.setDisable(true);
-        }
+        currentPlayer = current;
     }
 
     @Override
@@ -504,10 +500,10 @@ public class View implements ControllerListener {
     public void updateScore(Player player, int newScore) {
 
         if (player == players.get(0)) {
-            Score.setText("Score = " + newScore);
+            humanScore.setText("Score = " + newScore);
 
         } else if (players.size() > 1 && player == players.get(1)) {
-            op1Score.setText("Score = " + newScore);
+            leftOpponentScore.setText("Score = " + newScore);
 
         } else if (players.size() > 2 && player == players.get(2)) {
             op2Score.setText("Score = " + newScore);

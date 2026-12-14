@@ -1,0 +1,28 @@
+.uno-label {
+    -fx-text-fill: #B89B5E;
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+}
+
+.select-opponents-label {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: Black;
+}
+
+.simple-button {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: Black;
+    -fx-background-color: White;
+}
+
+.red-background {
+    -fx-background-color: #963A3A;
+}
+
+.regular-label {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: Black;
+}
