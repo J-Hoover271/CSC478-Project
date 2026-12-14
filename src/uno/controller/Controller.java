@@ -103,7 +103,7 @@ public class Controller implements GameListener, ViewListener {
     // View Listener Methods
     // ---------------------------------------------------------
     public void onNewGameClick(ArrayList<Player> players) {
-        view.showNewGameState(); // view should go first so that it doesn't miss any updates
+        view.showNewGameState(players); // view should go first so that it doesn't miss any updates
         game = new Game(players);
         game.addListener(this);
         game.start();
