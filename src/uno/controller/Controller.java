@@ -12,11 +12,11 @@ import uno.rules.ScoreBoard;
 
 import java.util.ArrayList;
 
-class Controller implements GameListener, ViewListener {
+public class Controller implements GameListener, ViewListener {
     private Game game;
-    private ControllerListener view;
+    final private ControllerListener view;
 
-    Controller() {
+    public Controller() {
         // instantiate the view first, then wait for
         // it to start the game
         this.view = new View();
@@ -33,6 +33,10 @@ class Controller implements GameListener, ViewListener {
     private void quitToMainMenu() {
         view.showMainMenu();
         destructGame();
+    }
+
+    public View getView() {
+        return (View) view;
     }
 
     // ---------------------------------------------------------

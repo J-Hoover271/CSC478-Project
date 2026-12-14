@@ -27,8 +27,12 @@ import java.util.List;
 public class View implements ControllerListener {
 
     private Stage primaryStage;
-    private Scene scene1;
-    private Scene scene2;
+
+    // related to mainMenuScene
+    private Scene mainMenuScene;
+
+    // related to gameScene
+    private Scene gameScene;
     private HBox playerHand;
     private HBox op1Hand;
     private VBox op2Hand;
@@ -40,8 +44,7 @@ public class View implements ControllerListener {
     private Label op3Score;
     private Rectangle drawPile;
 
-
-    private final List<uno.view.ViewListener> viewListeners = new ArrayList<>();
+    private ViewListener controller;
 
     /**
      * Registers a listener to be told about changes.
@@ -49,7 +52,7 @@ public class View implements ControllerListener {
      * @param viewListener the listener to add
      */
     public void addListener(uno.view.ViewListener viewListener) {
-        viewListeners.add(viewListener);
+        controller = viewListener;
     }
 
     /**
@@ -58,79 +61,96 @@ public class View implements ControllerListener {
      * @param viewListener the listener to remove
      */
     public void removeListener(uno.view.ViewListener viewListener) {
-        viewListeners.remove(viewListener);
+        controller = null;
     }
 
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
 
-        scene1 = createScene1();
-        scene2 = createScene2();
+        mainMenuScene = buildMainMenu();
+        gameScene = createGameScene();
+        setSceneMainMenu();
+    }
 
-        //temp set to scene 2 for testing;
-        primaryStage.setScene(scene2);
+    private Label buildUnoLabel() {
+        Label unoLabel = new Label("UNO");
+        unoLabel.setStyle("-fx-text-fill: #B89B5E; -fx-font-size: 30px; -fx-font-weight: bold;");
+        return unoLabel;
+    }
+
+    private ComboBox<Integer> buildNumOpponentsComboBox() {
+        ComboBox<Integer> comboBox = new ComboBox<>();
+        comboBox.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
+        comboBox.getItems().addAll(1, 2, 3);
+        comboBox.setValue(1);
+        return comboBox;
+    }
+
+    private Label buildSelectOpponentsLabel() {
+        Label label = new Label("Select Number of Opponents");
+        label.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;");
+        return label;
+    }
+
+    private Button buildStartButton(ComboBox<Integer> comboBox) {
+        Button button = new Button("Start");
+        button.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
+
+        button.setOnAction(e -> {
+            players = new ArrayList<>();
+            Player human = new Player("User");
+            players.add(human);
+            int numOpponents = comboBox.getValue();
+            for (int i = 1; i < numOpponents + 1; i++) {
+                Player AI = new AIPlayer("Opponent" + i);
+                players.add(AI);
+            }
+
+            controller.onNewGameClick(players);
+        });
+
+        return button;
+    }
+
+    private Scene buildMainMenu() {
+
+        Label unoLabel = buildUnoLabel();
+
+        Label selectOppsLabel = buildSelectOpponentsLabel();
+
+        ComboBox<Integer> numOpponentsComboBox = buildNumOpponentsComboBox();
+
+        //Start Button
+        Button startButton = buildStartButton(numOpponentsComboBox);
+
+        VBox vbox = new VBox(30, unoLabel, selectOppsLabel, numOpponentsComboBox, startButton);
+        vbox.setPadding(new Insets(20));
+        vbox.setAlignment(Pos.CENTER);
+
+
+
+        BorderPane root = new BorderPane();
+        root.setStyle("-fx-background-color: #963A3A;");
+        root.setCenter(vbox);
+
+
+
+
+
+
+
+        return new Scene(root, 500, 500);;
+    }
+
+    private void setSceneMainMenu() {
+        primaryStage.setScene(mainMenuScene);
         primaryStage.setResizable(false);
         primaryStage.show();
     }
 
-    //scene 1
-    public Scene createScene1() {
-        Label scene1Label = new Label("UNO");
-        scene1Label.setStyle("-fx-text-fill: #B89B5E; -fx-font-size: 30px; -fx-font-weight: bold;");
-        StackPane myStackPane = new StackPane();
-        myStackPane.getChildren().add(scene1Label);
-        myStackPane.setAlignment(Pos.CENTER);
-
-        Label chooseOps = new Label("Select Number of Opponents");
-        chooseOps.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;");
-
-        ComboBox<Integer> numOfOpponents = new ComboBox<>();
-        numOfOpponents.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
-        numOfOpponents.getItems().addAll(1, 2, 3);
-        numOfOpponents.setValue(1);
-
-        //Start Button
-        Button myStartButton = new Button("Start");
-        myStartButton.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
-        myStartButton.setOnAction(e -> {
-            players = new ArrayList<>();
-            Player human = new Player("User");
-            players.add(human);
-            int opponentSelection = numOfOpponents.getValue();
-            for (int i = 0; i < opponentSelection; i++) {
-                Player AI = new AIPlayer("Opponent" + (i + 1));
-                players.add(AI);
-            }
-            for (uno.view.ViewListener start : viewListeners) {
-                start.onNewGameClick(players);
-            }
-            System.out.println(players.size());
-            System.out.println("button clicked");
-        });
-
-        VBox myCenterVBox = new VBox();
-        myCenterVBox.setAlignment(Pos.CENTER);
-        myCenterVBox.getChildren().addAll(scene1Label, chooseOps, numOfOpponents, myStartButton);
-        myCenterVBox.setSpacing(30);
-        myCenterVBox.setPadding(new Insets(20));
-
-        BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: #963A3A;");
-        root.setCenter(myCenterVBox);
-
-        scene1 = new Scene(root, 500, 500);
-        primaryStage.setScene(scene1);
-        return scene1;
-    }
-
-    //Shows scene 1 if called.
-    public void showScene1() {
-
-        primaryStage.setScene(scene1);
-    }
 
     //scene2
-    public Scene createScene2() {
+    public Scene createGameScene() {
 
         BorderPane game = new BorderPane();
         game.setStyle("-fx-background-color: #963A3A;");
@@ -142,10 +162,7 @@ public class View implements ControllerListener {
         Button quit = new Button("Quit");
         quit.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: Black;-fx-background-color: White;");
         quit.setOnAction(e -> {
-            for (uno.view.ViewListener quitButton : viewListeners) {
-                quitButton.onQuitFromGame();
-
-            }
+            controller.onQuitFromGame();
         });
 
         Label header = new Label("UNO");
@@ -317,15 +334,10 @@ public class View implements ControllerListener {
         return scene2;
     }
 
-    //Shows scene 2 if called.
-    public void showScene2() {
-
-        primaryStage.setScene(scene2);
-    }
-
     @Override
     public void showMainMenu() {
-
+        primaryStage.setScene(mainMenuScene);
+        primaryStage.show();
     }
 
     @Override
@@ -340,7 +352,8 @@ public class View implements ControllerListener {
 
     @Override
     public void showNewGameState() {
-
+        primaryStage.setScene(mainMenuScene);
+        primaryStage.show();
     }
 
     @Override
