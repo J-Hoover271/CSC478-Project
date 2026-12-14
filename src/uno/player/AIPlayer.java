@@ -7,6 +7,7 @@ import uno.cards.CardValue;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * A computer-controlled player with a simple strategy that always makes legal moves.
@@ -15,6 +16,10 @@ import java.util.Map;
  * then carries out the move.
  */
 public class AIPlayer extends Player {
+    /** How often the AI remembers to call UNO when it is down to one card. */
+    public static final double CALL_UNO_CHANCE = 0.75;
+
+    private final Random random;
 
     /**
      * Creates an AI player with an empty hand.
@@ -22,7 +27,19 @@ public class AIPlayer extends Player {
      * @param name the name shown in the user interface
      */
     public AIPlayer(String name) {
+        this(name, new Random());
+    }
+
+    /**
+     * Creates an AI player whose random choices come from the given source, so tests can make
+     * them predictable.
+     *
+     * @param name   the name shown in the user interface
+     * @param random the source of randomness, used by {@link #shouldCallUno()}
+     */
+    public AIPlayer(String name, Random random) {
         super(name);
+        this.random = random;
     }
 
     /**
@@ -101,5 +118,15 @@ public class AIPlayer extends Player {
      */
     public boolean shouldPlayDrawnCard(Card drawnCard) {
         return true;
+    }
+
+    /**
+     * Decides whether the AI remembers to call UNO after going down to one card. It forgets
+     * some of the time, so the human has a chance to catch it.
+     *
+     * @return {@code true} with probability {@link #CALL_UNO_CHANCE}
+     */
+    public boolean shouldCallUno() {
+        return random.nextDouble() < CALL_UNO_CHANCE;
     }
 }

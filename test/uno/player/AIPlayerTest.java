@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import uno.cards.*;
 
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -79,5 +80,39 @@ class AIPlayerTest {
     @Test
     void alwaysPlaysADrawnCard() {
         assertTrue(ai.shouldPlayDrawnCard(red5));
+    }
+
+    // A Random that always returns the given number from nextDouble().
+    private static Random fixed(double roll) {
+        return new Random() {
+            @Override
+            public double nextDouble() {
+                return roll;
+            }
+        };
+    }
+
+    @Test
+    void callsUnoWhenTheRollIsUnderTheChance() {
+        assertTrue(new AIPlayer("Bot", fixed(0.0)).shouldCallUno());
+        assertTrue(new AIPlayer("Bot", fixed(AIPlayer.CALL_UNO_CHANCE - 0.01)).shouldCallUno());
+    }
+
+    @Test
+    void forgetsToCallUnoWhenTheRollIsAtOrOverTheChance() {
+        assertFalse(new AIPlayer("Bot", fixed(AIPlayer.CALL_UNO_CHANCE)).shouldCallUno());
+        assertFalse(new AIPlayer("Bot", fixed(0.99)).shouldCallUno());
+    }
+
+    @Test
+    void sometimesCallsAndSometimesForgets() {
+        AIPlayer seeded = new AIPlayer("Bot", new Random(42));
+        int calls = 0;
+        for (int i = 0; i < 1000; i++) {
+            if (seeded.shouldCallUno()) {
+                calls++;
+            }
+        }
+        assertTrue(calls > 650 && calls < 850, "expected about 750 calls, got " + calls);
     }
 }
