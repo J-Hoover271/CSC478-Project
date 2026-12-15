@@ -25,6 +25,7 @@ class DiscardPileTest {
         assertEquals(1, deck.size());
     }
 
+    // Requirement 1.4.0
     @Test
     @DisplayName("WB-03: neverStartsWithAWildCard")
     void neverStartsWithAWildCard() {
@@ -67,6 +68,7 @@ class DiscardPileTest {
         assertEquals(CardColor.GREEN, pile.getActiveColor());
     }
 
+    // Requirement 2.4.0
     @Test
     @DisplayName("WB-04: refillDeckReturnsEverythingButTheTopCard")
     void refillDeckReturnsEverythingButTheTopCard() {

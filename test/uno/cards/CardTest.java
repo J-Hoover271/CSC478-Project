@@ -17,6 +17,7 @@ class CardTest {
         assertEquals(value.ordinal(), new NumberCard(CardColor.RED, value).getPoints());
     }
 
+    // Requirement 5.2.0
     @Test
     @DisplayName("WB-05: actionCardsAreWorthTwenty")
     void actionCardsAreWorthTwenty() {
@@ -25,6 +26,7 @@ class CardTest {
         assertEquals(20, new DrawTwoCard(CardColor.YELLOW).getPoints());
     }
 
+    // Requirement 5.2.0
     @Test
     @DisplayName("WB-05: wildCardsAreWorthFifty")
     void wildCardsAreWorthFifty() {
@@ -32,6 +34,7 @@ class CardTest {
         assertEquals(50, new WildDrawFourCard().getPoints());
     }
 
+    // Requirement 5.2.0
     @Test
     @DisplayName("WB-05: nullCardIsWorthZero")
     void nullCardIsWorthZero() {
@@ -74,6 +77,7 @@ class CardTest {
         }
     }
 
+    // Requirement 3.1.0
     @Test
     @DisplayName("WB-06: skipSkipsOnce")
     void skipSkipsOnce() {
@@ -84,6 +88,7 @@ class CardTest {
         assertTrue(ctx.draws.isEmpty());
     }
 
+    // Requirement 3.2.0
     @Test
     @DisplayName("WB-06: reverseReversesOnce")
     void reverseReversesOnce() {
@@ -94,6 +99,7 @@ class CardTest {
         assertTrue(ctx.draws.isEmpty());
     }
 
+    // Requirement 3.3.0
     @Test
     @DisplayName("WB-06: drawTwoMakesNextPlayerDrawTwoAndSkipsThem")
     void drawTwoMakesNextPlayerDrawTwoAndSkipsThem() {
@@ -103,6 +109,7 @@ class CardTest {
         assertEquals(1, ctx.skips);
     }
 
+    // Requirement 3.5.0
     @Test
     @DisplayName("WB-06: wildDrawFourMakesNextPlayerDrawFourAndSkipsThem")
     void wildDrawFourMakesNextPlayerDrawFourAndSkipsThem() {

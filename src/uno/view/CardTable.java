@@ -181,6 +181,7 @@ public class CardTable extends Scene {
         return rulesInfo;
     }
 
+    // Requirement 7.2.0: a Rules button displays the rules.
     private Button buildRulesButton() {
         //hardcode the button to only have the rules functionable when its currently the users turn.
         //Need to create event handler for controller to pause the game when rules button is clicked??

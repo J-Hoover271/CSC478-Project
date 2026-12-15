@@ -88,6 +88,7 @@ class RoundUnoTest {
         assertSame(p0, round.getUnoAtRisk());
     }
 
+    // Requirement 4.2.0
     @Test
     @DisplayName("WB-23: catchingThePlayerGivesThemThePenalty")
     void catchingThePlayerGivesThemThePenalty() {
@@ -108,6 +109,7 @@ class RoundUnoTest {
         assertSame(p1, round.getCurrentPlayer());
     }
 
+    // Requirement 4.2.0
     @Test
     @DisplayName("WB-23: youCannotCatchYourself")
     void youCannotCatchYourself() {

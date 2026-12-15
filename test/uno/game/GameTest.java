@@ -37,6 +37,7 @@ class GameTest {
 
     // ---- Construction ----
 
+    // Requirement 1.1.0
     @Test
     @DisplayName("WB-14: needsTwoToFourPlayers")
     void needsTwoToFourPlayers() {
@@ -174,6 +175,7 @@ class GameTest {
 
     // ---- Full games ----
 
+    // Requirements 8.3.0, 5.3.0: full computer-only games reach 500 points without crashing.
     @ParameterizedTest(name = "{0} AI players")
     @ValueSource(ints = {2, 3, 4})
     void allAiGamesRunToAWinner(int playerCount) {

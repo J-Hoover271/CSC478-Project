@@ -54,6 +54,7 @@ class ScoreBoardTest {
         assertEquals(0, board.getScore(loser2));
     }
 
+    // Requirement 5.2.0
     @Test
     @DisplayName("WB-09: winnersOwnCardsAreNotCounted")
     void winnersOwnCardsAreNotCounted() {
@@ -76,6 +77,7 @@ class ScoreBoardTest {
         assertEquals(8, board.getScore(winner));
     }
 
+    // Requirement 5.3.0
     @Test
     @DisplayName("WB-11: reachingTheTargetWinsTheGame")
     void reachingTheTargetWinsTheGame() {
@@ -105,6 +107,7 @@ class ScoreBoardTest {
         assertFalse(board.hasWinner());
     }
 
+    // Requirement 5.2.0
     @Test
     @DisplayName("WB-10: nullWinnerIsRejected")
     void nullWinnerIsRejected() {

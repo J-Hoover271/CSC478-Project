@@ -26,12 +26,14 @@ class AIPlayerTest {
         }
     }
 
+    // Requirement 6.1.0
     @Test
     @DisplayName("WB-26: prefersActionCards")
     void prefersActionCards() {
         assertSame(blueSkip, ai.chooseCard(List.of(wild, red5, blueSkip)));
     }
 
+    // Requirement 6.1.0
     @Test
     @DisplayName("WB-26: prefersNumberCardsOverWilds")
     void prefersNumberCardsOverWilds() {
@@ -48,12 +50,14 @@ class AIPlayerTest {
         assertSame(redZero, ai.chooseCard(List.of(redZero)));
     }
 
+    // Requirement 6.1.0
     @Test
     @DisplayName("WB-26: returnsNullWhenNothingIsPlayable")
     void returnsNullWhenNothingIsPlayable() {
         assertNull(ai.chooseCard(List.of()));
     }
 
+    // Requirement 6.2.0
     @Test
     @DisplayName("WB-25: choosesTheMostCommonColor")
     void choosesTheMostCommonColor() {
@@ -76,6 +80,7 @@ class AIPlayerTest {
         assertEquals(CardColor.RED, ai.chooseWildColor());
     }
 
+    // Requirement 6.2.0
     @Test
     @DisplayName("WB-25: aTieGoesToTheColorListedFirst")
     void aTieGoesToTheColorListedFirst() {
@@ -119,6 +124,6 @@ class AIPlayerTest {
                 calls++;
             }
         }
-        assertTrue(calls > 300 && calls < 600, "expected about 750 calls, got " + calls);
+        assertTrue(calls > 300 && calls < 600, "expected about 500 calls, got " + calls);
     }
 }

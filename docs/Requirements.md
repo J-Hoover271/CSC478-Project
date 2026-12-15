@@ -73,7 +73,7 @@ The user is a casual player who can use a mouse or touchpad and install a Window
 
 ### 2.4 General constraints
 
-- The game is written in Java (JDK 21) with JavaFX for the window.
+- The game is written in Java (JDK 25) with JavaFX for the window.
 - Desktop only. The delivered product must install on Windows 10.
 - The installer must include third-party dependencies.
 - Development must be completed within 12 weeks.
@@ -119,7 +119,7 @@ Each requirement has a unique ID. The test cases refer to these IDs.
 
 - **4.1.0** A player left with one card may call UNO until the next card is played or drawn.
 - **4.2.0** A player caught before calling shall draw 2 cards.
-- **4.3.0** Computer players shall sometimes forget to call (they call 75% of the time).
+- **4.3.0** Computer players shall sometimes forget to call (they call 50% of the time).
 - **4.4.0** A computer player shall catch a human who has not called when the computer's turn starts.
 
 ### 3.5 Scoring

@@ -165,6 +165,7 @@ class GameEventsTest {
 
     // ---- UNO between the human and the AI ----
 
+    // Requirement 4.4.0
     @Test
     @DisplayName("WB-24: theAiCatchesAHumanWhoDidNotCallInTime")
     void theAiCatchesAHumanWhoDidNotCallInTime() {
@@ -215,6 +216,7 @@ class GameEventsTest {
         assertThrows(IllegalStateException.class, () -> game.catchUno(human));
     }
 
+    // Requirement 4.3.0
     @Test
     @DisplayName("WB-24: theHumanCanCatchAnAiThatForgot")
     void theHumanCanCatchAnAiThatForgot() {

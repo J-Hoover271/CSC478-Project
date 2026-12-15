@@ -115,6 +115,7 @@ if ($LASTEXITCODE -ne 0) { throw "jdeps failed with exit code $LASTEXITCODE" }
 $modules = (@("javafx.controls") + ($deps -split ",")) | Where-Object { $_ } | Sort-Object -Unique
 Write-Host "    $($modules -join ',')"
 
+# Requirements 8.1.0, 8.2.0: a Windows installer that bundles every dependency (Java and JavaFX).
 # ---- 5. Package ------------------------------------------------------------------------
 Write-Host "==> Running jpackage (--type $Type)"
 New-Item -ItemType Directory -Force $Dist | Out-Null

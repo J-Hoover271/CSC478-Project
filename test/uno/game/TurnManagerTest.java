@@ -65,6 +65,7 @@ class TurnManagerTest {
         assertSame(four.get(0), turns.getCurrentPlayer());
     }
 
+    // Requirement 3.2.0
     @Test
     @DisplayName("WB-13: reverseWithTwoPlayersActsAsASkip")
     void reverseWithTwoPlayersActsAsASkip() {
@@ -90,6 +91,7 @@ class TurnManagerTest {
         assertSame(four.get(1), turns.getNextPlayer());
     }
 
+    // Requirement 3.2.0
     @Test
     @DisplayName("WB-12: nextSeatWrapsInBothDirections")
     void nextSeatWrapsInBothDirections() {

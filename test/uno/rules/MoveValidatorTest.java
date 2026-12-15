@@ -14,6 +14,7 @@ class MoveValidatorTest {
     private final MoveValidator validator = new MoveValidator();
     private final Card red5 = new NumberCard(CardColor.RED, CardValue.FIVE);
 
+    // Requirement 2.1.0
     @Test
     @DisplayName("WB-07: sameColorIsLegal")
     void sameColorIsLegal() {
@@ -21,6 +22,7 @@ class MoveValidatorTest {
         assertTrue(validator.isLegalPlay(new SkipCard(CardColor.RED), red5, CardColor.RED));
     }
 
+    // Requirement 2.1.0
     @Test
     @DisplayName("WB-07: sameValueDifferentColorIsLegal")
     void sameValueDifferentColorIsLegal() {
@@ -34,6 +36,7 @@ class MoveValidatorTest {
         assertTrue(validator.isLegalPlay(new DrawTwoCard(CardColor.BLUE), new DrawTwoCard(CardColor.RED), CardColor.RED));
     }
 
+    // Requirement 2.1.0
     @Test
     @DisplayName("WB-07: wildCardsAreAlwaysLegal")
     void wildCardsAreAlwaysLegal() {
@@ -41,6 +44,7 @@ class MoveValidatorTest {
         assertTrue(validator.isLegalPlay(new WildDrawFourCard(), red5, CardColor.RED));
     }
 
+    // Requirement 2.2.0
     @Test
     @DisplayName("WB-08: differentColorAndValueIsIllegal")
     void differentColorAndValueIsIllegal() {

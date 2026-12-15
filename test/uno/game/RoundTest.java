@@ -29,6 +29,7 @@ class RoundTest {
 
     // ---- Setup ----
 
+    // Requirements 1.3.0, 1.5.0
     @Test
     @DisplayName("WB-15: dealsHandSizeCardsToEachPlayer")
     void dealsHandSizeCardsToEachPlayer() {
@@ -73,6 +74,7 @@ class RoundTest {
 
     // ---- Playing cards ----
 
+    // Requirement 2.1.0
     @Test
     @DisplayName("WB-16: playingALegalCardMovesItToTheDiscardPile")
     void playingALegalCardMovesItToTheDiscardPile() {
@@ -100,6 +102,7 @@ class RoundTest {
         assertEquals(CardColor.BLUE, round.getActiveColor());
     }
 
+    // Requirement 2.2.0
     @Test
     @DisplayName("WB-17: playingAnIllegalCardThrowsAndChangesNothing")
     void playingAnIllegalCardThrowsAndChangesNothing() {
@@ -129,6 +132,7 @@ class RoundTest {
 
     // ---- Drawing ----
 
+    // Requirement 2.3.1
     @Test
     @DisplayName("WB-18: drawingAPlayableCardLetsThePlayerPlayIt")
     void drawingAPlayableCardLetsThePlayerPlayIt() {
@@ -168,6 +172,7 @@ class RoundTest {
         assertEquals(RoundPhase.AWAITING_PLAY, round.getPhase());
     }
 
+    // Requirement 2.3.2
     @Test
     @DisplayName("WB-19: drawingAnUnplayableCardEndsTheTurn")
     void drawingAnUnplayableCardEndsTheTurn() {
@@ -184,6 +189,7 @@ class RoundTest {
         assertEquals(RoundPhase.AWAITING_PLAY, round.getPhase());
     }
 
+    // Requirement 2.4.0
     @Test
     @DisplayName("WB-20: emptyDeckIsRefilledFromTheDiscardPile")
     void emptyDeckIsRefilledFromTheDiscardPile() {
@@ -203,6 +209,7 @@ class RoundTest {
         assertSame(red7, round.getTopCard());
     }
 
+    // Requirement 2.4.0
     @Test
     @DisplayName("WB-20: drawingWithNothingLeftPassesTheTurn")
     void drawingWithNothingLeftPassesTheTurn() {
@@ -253,6 +260,7 @@ class RoundTest {
         assertEquals(RoundPhase.AWAITING_PLAY, round.getPhase());
     }
 
+    // Requirement 3.4.0
     @Test
     @DisplayName("WB-21: choosingNoColorIsRejected")
     void choosingNoColorIsRejected() {
@@ -367,6 +375,7 @@ class RoundTest {
         assertSame(p0, round.getWinner());
     }
 
+    // Requirement 3.6.0
     @Test
     @DisplayName("WB-22: aDrawTwoAsTheLastCardStillMakesTheNextPlayerDraw")
     void aDrawTwoAsTheLastCardStillMakesTheNextPlayerDraw() {

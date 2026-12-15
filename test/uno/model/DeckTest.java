@@ -23,12 +23,14 @@ class DeckTest {
         return cards.stream().filter(c -> c.getColor() == color && c.getValue() == value).count();
     }
 
+    // Requirement 1.2.0
     @Test
     @DisplayName("WB-01: standardDeckHas108Cards")
     void standardDeckHas108Cards() {
         assertEquals(108, new Deck().size());
     }
 
+    // Requirement 1.2.0
     @Test
     @DisplayName("WB-01: standardDeckHasTheRightCardsPerColor")
     void standardDeckHasTheRightCardsPerColor() {
@@ -44,6 +46,7 @@ class DeckTest {
         }
     }
 
+    // Requirement 1.2.0
     @Test
     @DisplayName("WB-01: standardDeckHasFourOfEachWild")
     void standardDeckHasFourOfEachWild() {
@@ -76,6 +79,7 @@ class DeckTest {
         assertTrue(deck.isEmpty());
     }
 
+    // Requirement 2.4.0
     @Test
     @DisplayName("WB-02: drawingFromAnEmptyDeckThrows")
     void drawingFromAnEmptyDeckThrows() {
