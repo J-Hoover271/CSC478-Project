@@ -16,6 +16,9 @@ sealed interface RoundEvent {
     /** A player chose to draw a card (penalty cards are not reported). */
     record Drawn(Player player, Card card) implements RoundEvent {}
 
+    /** A card was flipped into the discard pile at the start of the round */
+    record Flipped(Card card) implements RoundEvent {}
+
     /** A player played a card onto the discard pile. */
     record Played(Player player, Card card) implements RoundEvent {}
 

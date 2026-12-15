@@ -36,16 +36,19 @@ class RoundEventsTest {
     }
 
     @Test
-    void theDealQueuesEveryCardInDealOrderThenTheFirstTurn() {
-        Round round = round(players, red(5));
+    void theDealQueuesEveryCardInDealOrderThenTheFlippedCardThenTheFirstTurn() {
+        Card firstDiscard = red(5);
+        Round round = round(players, firstDiscard);
 
         List<RoundEvent> events = round.takeEvents();
 
-        assertEquals(players.size() * Round.HAND_SIZE + 1, events.size());
+        assertEquals(players.size() * Round.HAND_SIZE + 2, events.size());
         for (int i = 0; i < players.size() * Round.HAND_SIZE; i++) {
             RoundEvent.Dealt dealt = assertInstanceOf(RoundEvent.Dealt.class, events.get(i));
             assertSame(players.get(i % players.size()), dealt.player());
         }
+        int deals = players.size() * Round.HAND_SIZE;
+        assertEquals(new RoundEvent.Flipped(firstDiscard), events.get(deals));
         assertEquals(new RoundEvent.TurnChanged(p0), events.getLast());
     }
 
