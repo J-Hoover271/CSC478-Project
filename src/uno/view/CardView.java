@@ -23,8 +23,9 @@ public class CardView extends StackPane {
         rectangle.setFill(Color.WHITE);
 
         text = new Text(card.getValue().getLabel());
+        text.setVisible(false);
 
-        this.getChildren().addAll(rectangle);
+        this.getChildren().addAll(rectangle, text);
         this.setOnMouseClicked(e -> {
             fireEvent(new CardClickedEvent(card));
         });
@@ -55,12 +56,12 @@ public class CardView extends StackPane {
 
     public void showCard() {
         colorRectangle(card.getColor());
-        this.getChildren().add(text);
+        text.setVisible(true);
     }
 
     public void hideCard() {
         colorRectangle(CardColor.NONE);
-        this.getChildren().remove(text);
+        text.setVisible(false);
     }
 
     public Card getCard() {
