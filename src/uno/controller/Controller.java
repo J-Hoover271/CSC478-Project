@@ -91,7 +91,7 @@ public class Controller implements GameListener, ViewListener {
     // Requirement 7.1.0: show the active color.
     public void onColorChosen(Player player, CardColor color) {
         // hiding the color prompt handled by onClickChooseColor
-        view.showChosenColor(); // Will be hidden after a time delay by the view
+        view.showChosenColor(color); // Will be hidden after a time delay by the view
     }
 
     // Requirement 7.7.0: after a playable card is drawn, the screen offers to play or keep it.
@@ -129,7 +129,6 @@ public class Controller implements GameListener, ViewListener {
         game = new Game(players);
         game.addListener(this);
         game.start();
-        // view.handToDiscard(null, game.getCurrentRound().getTopCard());
     }
 
     public void onQuitFromGame() {

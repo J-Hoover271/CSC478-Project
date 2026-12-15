@@ -1,5 +1,6 @@
 package uno.controller;
 
+import uno.cards.CardColor;
 import uno.player.Player;
 import uno.cards.Card;
 import uno.view.ViewListener;
@@ -61,7 +62,7 @@ public interface ControllerListener {
     void hideColorPrompt();
 
     // Requirement 7.1.0: show the active color.
-    void showChosenColor();
+    void showChosenColor(CardColor cardColor);
 
     // updates one score
     // Requirement 7.1.0: show all scores.

@@ -278,12 +278,16 @@ public class View implements ControllerListener {
 
     @Override
     public void hideColorPrompt() {
-
+        colorPrompt.close();
     }
 
     @Override
-    public void showChosenColor() {
-
+    public void showChosenColor(CardColor color) {
+        Alert newColorAlert = new Alert(Alert.AlertType.INFORMATION);
+        newColorAlert.setTitle("ColorChosen");
+        newColorAlert.setContentText("The new color is: " + color.getLabel() + "!");
+        cardTable.getDiscardView().getTopCardView().setColor(color);
+        newColorAlert.showAndWait();
     }
 
     //Displays updated player's score depending on who won the round.
