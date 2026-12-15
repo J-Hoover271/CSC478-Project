@@ -88,7 +88,7 @@ public class View implements ControllerListener {
 
     @Override
     public void showNewRoundState() {
-
+        cardTable.newRound();
     }
 
     @Override
@@ -231,7 +231,6 @@ public class View implements ControllerListener {
         error.setTitle("Error");
         error.setContentText(message);
         error.showAndWait();
-
     }
 
 }
