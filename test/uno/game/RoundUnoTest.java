@@ -21,6 +21,8 @@ class RoundUnoTest {
     private Player p2;
     private Round round;
     private Card red7;
+    private Card blue1;
+    private Card blue2;
 
     // p0 plays Red 7 onto Red 5, leaving one card. The draw pile holds three Blue cards for penalties.
     @BeforeEach
@@ -29,7 +31,9 @@ class RoundUnoTest {
         p0 = players.get(0);
         p1 = players.get(1);
         p2 = players.get(2);
-        round = round(players, red(5), blue(1), blue(2), blue(6));
+        blue1 = blue(1);
+        blue2 = blue(2);
+        round = round(players, red(5), blue1, blue2, blue(6));
         red7 = red(7);
         setHand(p0, red7, blue(3));
         setHand(p1, red(8), blue(4), blue(5));
@@ -92,8 +96,11 @@ class RoundUnoTest {
 
         assertEquals(1 + Round.UNO_PENALTY, p0.getHand().size());
         assertNull(round.getUnoAtRisk());
-        // The penalty cards are not reported as draws.
-        assertEquals(List.of(new RoundEvent.UnoCaught(p0, p2)), round.takeEvents());
+        assertEquals(List.of(
+                new RoundEvent.Penalty(p0, blue1),
+                new RoundEvent.Penalty(p0, blue2),
+                new RoundEvent.UnoCaught(p0, p2)
+        ), round.takeEvents());
         assertThrows(IllegalStateException.class, () -> round.catchUno(p1));
         // Catching doesn't change whose turn it is.
         assertSame(p1, round.getCurrentPlayer());

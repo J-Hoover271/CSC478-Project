@@ -469,6 +469,7 @@ public class Round implements CardEffectContext {
                 break;
             }
             nextPlayer.getHand().add(card);
+            pendingEvents.add(new RoundEvent.Penalty(nextPlayer, card));
         }
     }
 

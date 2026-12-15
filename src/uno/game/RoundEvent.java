@@ -22,6 +22,9 @@ sealed interface RoundEvent {
     /** A player played a card onto the discard pile. */
     record Played(Player player, Card card) implements RoundEvent {}
 
+    /** A player received a card penalty */
+    record Penalty(Player player, Card card) implements RoundEvent {}
+
     /** A player called UNO. */
     record UnoCalled(Player player) implements RoundEvent {}
 

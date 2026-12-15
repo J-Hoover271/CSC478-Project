@@ -89,6 +89,15 @@ public interface GameListener {
     default void onCardPlayed(Player player, Card card) {}
 
     /**
+     * A card/cards was given to a player, either through Draw Two, Wild Draw Four, or being caught by
+     * not calling UNO
+     *
+     * @param player the player who receives the card/cards
+     * @param card the card given
+     */
+    default void onCardPenalty(Player player, Card card) {}
+
+    /**
      * A wild was played and the round is waiting for {@link Game#chooseColor}. For a human,
      * show the color picker.
      *

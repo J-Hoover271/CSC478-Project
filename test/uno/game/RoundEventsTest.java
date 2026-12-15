@@ -136,8 +136,10 @@ class RoundEventsTest {
     }
 
     @Test
-    void penaltyCardsFromADrawTwoAreNotReportedAsDrawn() {
-        Round round = freshRound(red(5), blue(1), blue(2));
+    void penaltyCardsFromADrawTwoAreReportedAsPenaltiesNotDraws() {
+        Card blue1 = blue(1);
+        Card blue2 = blue(2);
+        Round round = freshRound(red(5), blue1, blue2);
         Card drawTwo = new DrawTwoCard(CardColor.RED);
         setHand(p0, drawTwo, blue(3), blue(4));
         setHand(p1, blue(5));
@@ -145,8 +147,44 @@ class RoundEventsTest {
         round.playCard(drawTwo);
 
         assertEquals(3, p1.getHand().size());
-        assertEquals(List.of(new RoundEvent.Played(p0, drawTwo), new RoundEvent.TurnChanged(p2)),
-                round.takeEvents());
+        assertEquals(List.of(
+                new RoundEvent.Played(p0, drawTwo),
+                new RoundEvent.Penalty(p1, blue1),
+                new RoundEvent.Penalty(p1, blue2),
+                new RoundEvent.TurnChanged(p2)
+        ), round.takeEvents());
+    }
+
+    @Test
+    void wildDrawFourGivesFourPenalties() {
+        Card red8 = red(8);
+        Card green4 = green(4);
+        Card blue3 = blue(3);
+        Card blue2 = blue(2);
+        Round round = freshRound(green(0), red8, green4, blue3, blue2);
+        Card wildFour = new WildDrawFourCard();
+        setHand(p0, wildFour, blue(3), blue(4));
+        setHand(p1, green(3));
+
+        round.playCard(wildFour);
+
+        assertEquals(1, p1.getHand().size());
+        assertEquals(List.of(
+                new RoundEvent.Played(p0, wildFour),
+                new RoundEvent.AwaitingColor(p0)
+            ), round.takeEvents());
+
+        round.chooseColor(CardColor.BLUE);
+
+        assertEquals(5, p1.getHand().size());
+        assertEquals(List.of(
+                new RoundEvent.ColorChosen(p0, CardColor.BLUE),
+                new RoundEvent.Penalty(p1, red8),
+                new RoundEvent.Penalty(p1, green4),
+                new RoundEvent.Penalty(p1, blue3),
+                new RoundEvent.Penalty(p1, blue2),
+                new RoundEvent.TurnChanged(p2)
+                ), round.takeEvents());
     }
 
     @Test
