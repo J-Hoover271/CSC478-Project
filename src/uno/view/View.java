@@ -16,6 +16,7 @@ import uno.cards.Card;
 import uno.cards.CardColor;
 import uno.cards.CardValue;
 import uno.controller.ControllerListener;
+import uno.game.Round;
 import uno.player.AIPlayer;
 import uno.player.Player;
 import javafx.scene.control.Button;
@@ -37,6 +38,7 @@ public class View implements ControllerListener {
 
     private Alert colorPrompt;
     private Alert gameOverAlert;
+    private Alert roundOverAlert;
 
     /**
      * Registers a listener to be told about changes.
@@ -128,7 +130,7 @@ public class View implements ControllerListener {
 
     @Override
     public void hideRoundOver() {
-
+        roundOverAlert.close();
     }
 
     @Override
@@ -186,13 +188,32 @@ public class View implements ControllerListener {
 
     @Override
     public void showRoundOver(Player winner, int pointsWon) {
-        Alert roundOver = new Alert(Alert.AlertType.INFORMATION);
-        roundOver.setTitle("Round Over");
-        roundOver.setContentText(winner.getName() + " won the round! " + "Points Won: " + pointsWon);
+        roundOverAlert = new Alert(Alert.AlertType.INFORMATION);
+        roundOverAlert.setTitle("Round Over");
+        roundOverAlert.setContentText(winner.getName() + " won the round! " + "Points Won: " + pointsWon);
+
         debugLog(winner.getName() + " won the round (+" + pointsWon + " points)");
         debugTable("End of round");
-        roundOver.showAndWait();
 
+        ButtonType quit = new ButtonType("Quit");
+        ButtonType nextRound = new ButtonType("Next Round");
+
+        roundOverAlert.getButtonTypes().setAll(quit, nextRound);
+
+        Button quitButton = (Button) roundOverAlert.getDialogPane().lookupButton(quit);
+        Button nextRoundButton = (Button) roundOverAlert.getDialogPane().lookupButton(nextRound);
+
+        quitButton.addEventFilter(ActionEvent.ACTION, e -> {
+            e.consume();
+            controller.onQuitFromNextRoundMenu();
+        });
+
+        nextRoundButton.addEventFilter(ActionEvent.ACTION, e -> {
+            e.consume();
+            controller.onNextRoundClick();
+        });
+
+        roundOverAlert.show();
     }
 
     @Override
