@@ -33,7 +33,7 @@ public class View implements ControllerListener {
     private CardTable cardTable;
     private ViewListener controller;
 
-    private Alert gameOver;
+    private Alert gameOverAlert;
 
     /**
      * Registers a listener to be told about changes.
@@ -150,17 +150,17 @@ public class View implements ControllerListener {
 
     @Override
     public void showGameOver(Player winner) {
-        gameOver = new Alert(Alert.AlertType.INFORMATION);
-        gameOver.setTitle("Game Over");
-        gameOver.setContentText(winner.getName() + " won the game!");
+        gameOverAlert = new Alert(Alert.AlertType.INFORMATION);
+        gameOverAlert.setTitle("Game Over");
+        gameOverAlert.setContentText(winner.getName() + " won the game!");
 
         ButtonType quit = new ButtonType("Quit");
         ButtonType newGame = new ButtonType("New Game");
 
-        gameOver.getButtonTypes().setAll(quit, newGame);
+        gameOverAlert.getButtonTypes().setAll(quit, newGame);
 
-        Button quitButton = (Button) gameOver.getDialogPane().lookupButton(quit);
-        Button gameButton = (Button) gameOver.getDialogPane().lookupButton(newGame);
+        Button quitButton = (Button) gameOverAlert.getDialogPane().lookupButton(quit);
+        Button gameButton = (Button) gameOverAlert.getDialogPane().lookupButton(newGame);
 
         quitButton.addEventFilter(ActionEvent.ACTION, e -> {
             e.consume();
@@ -172,12 +172,12 @@ public class View implements ControllerListener {
             controller.onResetGameClick();
         });
 
-        gameOver.show();
+        gameOverAlert.show();
     }
 
     @Override
     public void hideGameOver() {
-        gameOver.close();
+        gameOverAlert.close();
 
     }
 
