@@ -2,9 +2,7 @@ package uno.view;
 
 import javafx.event.ActionEvent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
 import uno.cards.Card;
 import uno.cards.CardColor;
@@ -12,7 +10,6 @@ import uno.cards.CardEffectContext;
 import uno.controller.Controller;
 import uno.controller.ControllerListener;
 import uno.player.Player;
-import javafx.scene.control.Button;
 
 import java.util.List;
 import java.util.Map;
@@ -241,30 +238,33 @@ public class View implements ControllerListener {
 
     @Override
     public void showPassPrompt(Card drawn) {
+        System.out.println("prompt triggered");
         passPromptAlert = new Alert(Alert.AlertType.INFORMATION);
         passPromptAlert.setTitle("Pass or Play");
         passPromptAlert.setContentText("Choose to play card or pass.");
 
         ButtonType pass = new ButtonType("Pass");
 
-        CardView Card = new CardView(drawn);
-        Card.showCard();
+        ButtonType play = new ButtonType("Play");
 
-        passPromptAlert.getButtonTypes().setAll(pass);
-        passPromptAlert.getDialogPane().setContent(Card);
+        passPromptAlert.getButtonTypes().setAll(pass, play);
 
         Button passButton = (Button) passPromptAlert.getDialogPane().lookupButton(pass);
+        Button playButton = (Button) passPromptAlert.getDialogPane().lookupButton(play);
 
         passButton.addEventFilter(ActionEvent.ACTION, e -> {
             e.consume();
             controller.onClickPass();
         });
 
-        Card.setOnMouseClicked(e -> {
+        playButton.addEventFilter(ActionEvent.ACTION, e -> {
+            e.consume();
+            passPromptAlert.close();
             controller.onClickCard(drawn);
         });
 
         passPromptAlert.show();
+        passPromptAlert.close();
     }
 
     public void addCardToHand(Player player, Card card) {
@@ -279,7 +279,8 @@ public class View implements ControllerListener {
 
     @Override
     public void hidePassPrompt() {
-       passPromptAlert.close();
+        System.out.println("prompt closed");
+        passPromptAlert.close();
     }
 
     @Override
