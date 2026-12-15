@@ -7,6 +7,9 @@ bin/
 target/
 build/
 
+# Installers and app images from packaging/build-installer.ps1
+dist/
+
 # Packaged files (share the JAR via GitHub Releases instead)
 *.jar
 *.war
