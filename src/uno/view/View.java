@@ -8,6 +8,8 @@ import javafx.scene.control.Label;
 import javafx.stage.Stage;
 import uno.cards.Card;
 import uno.cards.CardColor;
+import uno.cards.CardEffectContext;
+import uno.controller.Controller;
 import uno.controller.ControllerListener;
 import uno.player.Player;
 import javafx.scene.control.Button;
@@ -244,21 +246,22 @@ public class View implements ControllerListener {
         passPromptAlert.setContentText("Choose to play card or pass.");
 
         ButtonType pass = new ButtonType("Pass");
-        ButtonType play = new ButtonType("Play");
 
-        passPromptAlert.getButtonTypes().setAll(pass, play);
+        CardView Card = new CardView(drawn);
+        Card.showCard();
+
+        passPromptAlert.getButtonTypes().setAll(pass);
+        passPromptAlert.getDialogPane().setContent(Card);
 
         Button passButton = (Button) passPromptAlert.getDialogPane().lookupButton(pass);
-        Button playButton = (Button) passPromptAlert.getDialogPane().lookupButton(play);
 
         passButton.addEventFilter(ActionEvent.ACTION, e -> {
             e.consume();
             controller.onClickPass();
         });
 
-        playButton.addEventFilter(ActionEvent.ACTION, e -> {
-            e.consume();
-            controller.onClickCard();
+        Card.setOnMouseClicked(e -> {
+            controller.onClickCard(drawn);
         });
 
         passPromptAlert.show();
