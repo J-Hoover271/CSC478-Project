@@ -94,6 +94,7 @@ public class View implements ControllerListener {
                 event -> {
                     Card clickedCard = event.getCard();
                     controller.onClickCard(clickedCard);
+                    System.out.println("card clicked!");
                 }
         );
         cardTable.addEventHandler(
