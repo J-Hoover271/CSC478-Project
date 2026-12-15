@@ -24,7 +24,7 @@ public class Controller implements GameListener, ViewListener {
         this.view = new View();
         view.addListener(this);
 
-        // wait for UI to start game
+        // wait for UI to start gameF
         game = null;
     }
 
@@ -50,6 +50,7 @@ public class Controller implements GameListener, ViewListener {
     }
     // Requirements 7.1.0, 7.5.0: update the scores and show them when the round ends.
     public void onRoundOver(Player winner, int pointsWon) {
+        System.out.println(pointsWon);
         int winnerScore = game.getScoreBoard().getScore(winner);
         view.updateScore(winner, winnerScore);
         view.showRoundOver(winner, pointsWon);
@@ -148,8 +149,8 @@ public class Controller implements GameListener, ViewListener {
 
     public void onNextRoundClick() {
         try {
-            game.startNextRound();
             view.hideRoundOver();
+            game.startNextRound();
             view.showNewRoundState();
         } catch (Exception e) {
             view.showError(e.getMessage());
