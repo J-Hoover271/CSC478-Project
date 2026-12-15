@@ -2,6 +2,7 @@ package uno.view;
 
 import javafx.event.ActionEvent;
 import javafx.event.Event;
+import javafx.event.EventHandler;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -22,6 +23,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class View implements ControllerListener {
@@ -33,6 +35,7 @@ public class View implements ControllerListener {
     private CardTable cardTable;
     private ViewListener controller;
 
+    private Alert colorPrompt;
     private Alert gameOverAlert;
 
     /**
@@ -206,31 +209,24 @@ public class View implements ControllerListener {
 
     @Override
     public void showColorPrompt() {
-        ButtonType red = new ButtonType("Red");
-        ButtonType blue = new ButtonType("Blue");
-        ButtonType yellow = new ButtonType("Yellow");
-        ButtonType green = new ButtonType("Green");
-        Alert colorPrompt = new Alert(Alert.AlertType.CONFIRMATION,
-                "Choose a color",
-                red,
-                blue,
-                yellow,
-                green);
-        Optional<ButtonType> result = colorPrompt.showAndWait();
+        Map<ButtonType, CardColor> colors = Map.of(
+                new ButtonType("Red"), CardColor.RED,
+                new ButtonType("Blue"), CardColor.BLUE,
+                new ButtonType("Yellow"), CardColor.YELLOW,
+                new ButtonType("Green"), CardColor.GREEN
+        );
 
-        result.ifPresent(button -> {
-            CardColor chosen;
-            if (button == red) {
-                chosen = CardColor.RED;
-            } else if (button == blue) {
-                chosen = CardColor.BLUE;
-            } else if (button == yellow) {
-                chosen = CardColor.YELLOW;
-            } else {
-                chosen = CardColor.GREEN;
-            }
-            controller.onClickChooseColor(chosen);
+        colorPrompt = new Alert(Alert.AlertType.CONFIRMATION, "Choose a color");
+        colorPrompt.getButtonTypes().setAll(colors.keySet());
+
+        colors.forEach((buttonType, color) -> {
+            Button button = (Button) colorPrompt.getDialogPane()
+                    .lookupButton(buttonType);
+
+            button.setOnAction(e -> controller.onClickChooseColor(color));
         });
+
+        colorPrompt.show();
     }
 
     @Override
