@@ -1,5 +1,6 @@
 package uno.game;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uno.cards.Card;
@@ -165,6 +166,7 @@ class GameEventsTest {
     // ---- UNO between the human and the AI ----
 
     @Test
+    @DisplayName("WB-24: theAiCatchesAHumanWhoDidNotCallInTime")
     void theAiCatchesAHumanWhoDidNotCallInTime() {
         Player ai = game.getPlayers().get(1);
         setHand(human, red(1), red(2));
@@ -214,6 +216,7 @@ class GameEventsTest {
     }
 
     @Test
+    @DisplayName("WB-24: theHumanCanCatchAnAiThatForgot")
     void theHumanCanCatchAnAiThatForgot() {
         startGame(aiWithRoll(0.99));
         Player ai = game.getPlayers().get(1);

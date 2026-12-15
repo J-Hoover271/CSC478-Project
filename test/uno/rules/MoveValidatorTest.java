@@ -1,5 +1,6 @@
 package uno.rules;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import uno.cards.*;
 import uno.model.Hand;
@@ -14,12 +15,14 @@ class MoveValidatorTest {
     private final Card red5 = new NumberCard(CardColor.RED, CardValue.FIVE);
 
     @Test
+    @DisplayName("WB-07: sameColorIsLegal")
     void sameColorIsLegal() {
         assertTrue(validator.isLegalPlay(new NumberCard(CardColor.RED, CardValue.NINE), red5, CardColor.RED));
         assertTrue(validator.isLegalPlay(new SkipCard(CardColor.RED), red5, CardColor.RED));
     }
 
     @Test
+    @DisplayName("WB-07: sameValueDifferentColorIsLegal")
     void sameValueDifferentColorIsLegal() {
         assertTrue(validator.isLegalPlay(new NumberCard(CardColor.BLUE, CardValue.FIVE), red5, CardColor.RED));
     }
@@ -32,12 +35,14 @@ class MoveValidatorTest {
     }
 
     @Test
+    @DisplayName("WB-07: wildCardsAreAlwaysLegal")
     void wildCardsAreAlwaysLegal() {
         assertTrue(validator.isLegalPlay(new WildCard(), red5, CardColor.RED));
         assertTrue(validator.isLegalPlay(new WildDrawFourCard(), red5, CardColor.RED));
     }
 
     @Test
+    @DisplayName("WB-08: differentColorAndValueIsIllegal")
     void differentColorAndValueIsIllegal() {
         assertFalse(validator.isLegalPlay(new NumberCard(CardColor.BLUE, CardValue.SEVEN), red5, CardColor.RED));
         assertFalse(validator.isLegalPlay(new SkipCard(CardColor.GREEN), red5, CardColor.RED));

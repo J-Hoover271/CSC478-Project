@@ -1,5 +1,6 @@
 package uno.rules;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uno.cards.*;
@@ -54,6 +55,7 @@ class ScoreBoardTest {
     }
 
     @Test
+    @DisplayName("WB-09: winnersOwnCardsAreNotCounted")
     void winnersOwnCardsAreNotCounted() {
         give(winner, new WildCard());
         give(loser1, new NumberCard(CardColor.RED, CardValue.THREE));
@@ -75,6 +77,7 @@ class ScoreBoardTest {
     }
 
     @Test
+    @DisplayName("WB-11: reachingTheTargetWinsTheGame")
     void reachingTheTargetWinsTheGame() {
         // 9 wilds (450) + 2 skips (40) + a 9 = 499: one point short.
         give(loser1, new WildCard(), new WildCard(), new WildCard(), new WildCard(), new WildCard(),
@@ -103,6 +106,7 @@ class ScoreBoardTest {
     }
 
     @Test
+    @DisplayName("WB-10: nullWinnerIsRejected")
     void nullWinnerIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> board.addPoints(null, players));
     }

@@ -1,5 +1,6 @@
 package uno.cards;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -17,6 +18,7 @@ class CardTest {
     }
 
     @Test
+    @DisplayName("WB-05: actionCardsAreWorthTwenty")
     void actionCardsAreWorthTwenty() {
         assertEquals(20, new SkipCard(CardColor.BLUE).getPoints());
         assertEquals(20, new ReverseCard(CardColor.GREEN).getPoints());
@@ -24,12 +26,14 @@ class CardTest {
     }
 
     @Test
+    @DisplayName("WB-05: wildCardsAreWorthFifty")
     void wildCardsAreWorthFifty() {
         assertEquals(50, new WildCard().getPoints());
         assertEquals(50, new WildDrawFourCard().getPoints());
     }
 
     @Test
+    @DisplayName("WB-05: nullCardIsWorthZero")
     void nullCardIsWorthZero() {
         assertEquals(0, CardPoints.INSTANCE.getPoints(null));
     }
@@ -71,6 +75,7 @@ class CardTest {
     }
 
     @Test
+    @DisplayName("WB-06: skipSkipsOnce")
     void skipSkipsOnce() {
         RecordingContext ctx = new RecordingContext();
         new SkipCard(CardColor.RED).play(ctx);
@@ -80,6 +85,7 @@ class CardTest {
     }
 
     @Test
+    @DisplayName("WB-06: reverseReversesOnce")
     void reverseReversesOnce() {
         RecordingContext ctx = new RecordingContext();
         new ReverseCard(CardColor.RED).play(ctx);
@@ -89,6 +95,7 @@ class CardTest {
     }
 
     @Test
+    @DisplayName("WB-06: drawTwoMakesNextPlayerDrawTwoAndSkipsThem")
     void drawTwoMakesNextPlayerDrawTwoAndSkipsThem() {
         RecordingContext ctx = new RecordingContext();
         new DrawTwoCard(CardColor.RED).play(ctx);
@@ -97,6 +104,7 @@ class CardTest {
     }
 
     @Test
+    @DisplayName("WB-06: wildDrawFourMakesNextPlayerDrawFourAndSkipsThem")
     void wildDrawFourMakesNextPlayerDrawFourAndSkipsThem() {
         RecordingContext ctx = new RecordingContext();
         new WildDrawFourCard().play(ctx);

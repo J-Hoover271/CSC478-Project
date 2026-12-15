@@ -1,5 +1,6 @@
 package uno.game;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uno.cards.*;
@@ -29,6 +30,7 @@ class RoundTest {
     // ---- Setup ----
 
     @Test
+    @DisplayName("WB-15: dealsHandSizeCardsToEachPlayer")
     void dealsHandSizeCardsToEachPlayer() {
         Card top = red(5);
         Round round = round(players, top, blue(1), blue(2));
@@ -72,6 +74,7 @@ class RoundTest {
     // ---- Playing cards ----
 
     @Test
+    @DisplayName("WB-16: playingALegalCardMovesItToTheDiscardPile")
     void playingALegalCardMovesItToTheDiscardPile() {
         Round round = round(players, red(5));
         Card red7 = red(7);
@@ -98,6 +101,7 @@ class RoundTest {
     }
 
     @Test
+    @DisplayName("WB-17: playingAnIllegalCardThrowsAndChangesNothing")
     void playingAnIllegalCardThrowsAndChangesNothing() {
         Card top = red(5);
         Round round = round(players, top);
@@ -126,6 +130,7 @@ class RoundTest {
     // ---- Drawing ----
 
     @Test
+    @DisplayName("WB-18: drawingAPlayableCardLetsThePlayerPlayIt")
     void drawingAPlayableCardLetsThePlayerPlayIt() {
         Card red8 = red(8);
         Round round = round(players, red(5), red8);
@@ -164,6 +169,7 @@ class RoundTest {
     }
 
     @Test
+    @DisplayName("WB-19: drawingAnUnplayableCardEndsTheTurn")
     void drawingAnUnplayableCardEndsTheTurn() {
         Card green9 = green(9);
         Round round = round(players, red(5), green9);
@@ -179,6 +185,7 @@ class RoundTest {
     }
 
     @Test
+    @DisplayName("WB-20: emptyDeckIsRefilledFromTheDiscardPile")
     void emptyDeckIsRefilledFromTheDiscardPile() {
         Card firstDiscard = red(5);
         Round round = round(players, firstDiscard);
@@ -197,6 +204,7 @@ class RoundTest {
     }
 
     @Test
+    @DisplayName("WB-20: drawingWithNothingLeftPassesTheTurn")
     void drawingWithNothingLeftPassesTheTurn() {
         Round round = round(players, red(5));
         setHand(p0, blue(3));
@@ -246,6 +254,7 @@ class RoundTest {
     }
 
     @Test
+    @DisplayName("WB-21: choosingNoColorIsRejected")
     void choosingNoColorIsRejected() {
         Round round = round(players, red(5));
         Card wild = new WildCard();
@@ -359,6 +368,7 @@ class RoundTest {
     }
 
     @Test
+    @DisplayName("WB-22: aDrawTwoAsTheLastCardStillMakesTheNextPlayerDraw")
     void aDrawTwoAsTheLastCardStillMakesTheNextPlayerDraw() {
         Round round = round(players, red(5), green(1), green(2));
         Card drawTwo = new DrawTwoCard(CardColor.RED);

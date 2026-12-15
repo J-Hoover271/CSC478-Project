@@ -1,5 +1,6 @@
 package uno.game;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uno.cards.*;
@@ -88,6 +89,7 @@ class RoundUnoTest {
     }
 
     @Test
+    @DisplayName("WB-23: catchingThePlayerGivesThemThePenalty")
     void catchingThePlayerGivesThemThePenalty() {
         round.playCard(red7);
         round.takeEvents();
@@ -107,6 +109,7 @@ class RoundUnoTest {
     }
 
     @Test
+    @DisplayName("WB-23: youCannotCatchYourself")
     void youCannotCatchYourself() {
         round.playCard(red7);
         assertThrows(IllegalStateException.class, () -> round.catchUno(p0));
