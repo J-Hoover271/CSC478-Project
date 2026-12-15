@@ -257,14 +257,21 @@ public class View implements ControllerListener {
         passPromptAlert.setContentText("Choose to play card or pass.");
 
         ButtonType pass = new ButtonType("Pass");
+        ButtonType play = new ButtonType("Play");
 
-        passPromptAlert.getButtonTypes().setAll(pass);
+        passPromptAlert.getButtonTypes().setAll(pass, play);
 
         Button passButton = (Button) passPromptAlert.getDialogPane().lookupButton(pass);
+        Button playButton = (Button) passPromptAlert.getDialogPane().lookupButton(play);
 
         passButton.addEventFilter(ActionEvent.ACTION, e -> {
             e.consume();
             controller.onClickPass();
+        });
+
+        playButton.addEventFilter(ActionEvent.ACTION, e -> {
+            e.consume();
+            controller.onClickCard();
         });
 
         passPromptAlert.show();
