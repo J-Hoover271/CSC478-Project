@@ -224,6 +224,7 @@ public class View implements ControllerListener {
         );
 
         colorPrompt = new Alert(Alert.AlertType.CONFIRMATION, "Choose a color");
+        colorPrompt.setHeaderText("You played a wild card!");
         colorPrompt.getButtonTypes().setAll(colors.keySet());
 
         colors.forEach((buttonType, color) -> {
@@ -269,6 +270,11 @@ public class View implements ControllerListener {
         cardTable.getPlayerView(player).getHandView().addCardToHand(card, player.isHuman());
     }
 
+    public void showCardPlayed(Player player, Card card) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, player.getName() + " played a " + card.toString());
+        alert.showAndWait();
+    }
+
     @Override
     public void updateTurn(Player current) {
         cardTable.setCurrentPlayer(current);
@@ -311,12 +317,12 @@ public class View implements ControllerListener {
 
     @Override
     public void showUnoCaught(Player caught, Player catcher) {
-        Alert UnoCaught = new Alert(Alert.AlertType.INFORMATION);
-        UnoCaught.setTitle("Forgot to call UNO!");
-        UnoCaught.setContentText(caught.getName() + " forgot to call UNO!" +
+        Alert unoCaught = new Alert(Alert.AlertType.INFORMATION);
+        unoCaught.setTitle("Forgot to call UNO!");
+        unoCaught.setContentText(caught.getName() + " forgot to call UNO!" +
                 caught.getName() + " draw two cards."
                 + catcher.getName() + " caught " + caught.getName());
-        UnoCaught.showAndWait();
+        unoCaught.showAndWait();
     }
 
     @Override

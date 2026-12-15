@@ -75,6 +75,9 @@ public class Controller implements GameListener, ViewListener {
 
     public void onCardPlayed(Player player, Card card) {
         view.handToDiscard(player, card);
+        if (!player.isHuman()) {
+            view.showCardPlayed(player, card);
+        }
     }
 
     public void onCardPenalty(Player player, Card card) {
@@ -208,6 +211,10 @@ public class Controller implements GameListener, ViewListener {
     // Requirements 4.1.0, 4.2.0: the human calls UNO, or catches a computer that didn't.
     public void onUnoClick() {
         Player unoAtRisk = game.getCurrentRound().getUnoAtRisk();
+        if (unoAtRisk == null) {
+            view.showError("No one has uno right now D:");
+            return;
+        }
         Player human = game.getHumanPlayer();
 
         try {

@@ -54,6 +54,8 @@ public interface ControllerListener {
     // Requirement 7.1.0: show the player's hand.
     void addCardToHand(Player player, Card card);
 
+    void showCardPlayed(Player player, Card card);
+
     // Requirement 7.1.0: show the current turn.
     void updateTurn(Player current);
 
