@@ -39,7 +39,7 @@ public class View implements ControllerListener {
     private Alert colorPrompt;
     private Alert gameOverAlert;
     private Alert roundOverAlert;
-    private Alert showPassPrompt;
+    private Alert passPromptAlert;
 
     /**
      * Registers a listener to be told about changes.
@@ -254,8 +254,22 @@ public class View implements ControllerListener {
     @Override
     public void showPassPrompt() {
 
+        passPromptAlert = new Alert(Alert.AlertType.INFORMATION);
+        passPromptAlert.setTitle("Pass or Play");
+        passPromptAlert.setContentText("Choose to play card or pass.");
 
+        ButtonType pass = new ButtonType("Pass");
 
+        passPromptAlert.getButtonTypes().setAll(pass);
+
+        Button passButton = (Button) passPromptAlert.getDialogPane().lookupButton(pass);
+
+        passButton.addEventFilter(ActionEvent.ACTION, e -> {
+            e.consume();
+            controller.onClickPass();
+        });
+
+        passPromptAlert.show();
     }
 
     public void addCardToHand(Player player, Card card) {
@@ -270,12 +284,7 @@ public class View implements ControllerListener {
 
     @Override
     public void hidePassPrompt() {
-
-        Alert pass = new Alert(Alert.AlertType.INFORMATION);
-        pass.setTitle("Play or Pass");
-        pass.setContentText("You may play a valid card or pass your turn.");
-        pass.showAndWait();
-
+       passPromptAlert.close();
     }
 
     @Override
