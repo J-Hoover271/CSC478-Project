@@ -56,8 +56,6 @@ public class CardTable extends Scene {
         HBox cardPiles = new HBox(70, new DeckView(), new DiscardView());
         cardPiles.setAlignment(Pos.CENTER);
 
-
-
         BorderPane gameArea = new BorderPane(cardPiles, top, right, user, left);
 
         currentPlayerView = user; // not sure about this
