@@ -1,31 +1,19 @@
 package uno.view;
 
 import javafx.event.ActionEvent;
-import javafx.event.Event;
-import javafx.event.EventHandler;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
-import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
-import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import uno.cards.Card;
 import uno.cards.CardColor;
-import uno.cards.CardValue;
 import uno.controller.ControllerListener;
-import uno.game.Round;
-import uno.player.AIPlayer;
 import uno.player.Player;
 import javafx.scene.control.Button;
-import javax.swing.*;
-import java.awt.*;
-import java.util.ArrayList;
+
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 public class View implements ControllerListener {
     /** Set to false to stop printing the table to the console while the game runs. */
@@ -250,8 +238,7 @@ public class View implements ControllerListener {
     }
 
     @Override
-    public void showPassPromptCard(Card drawn) {
-
+    public void showPassPrompt(Card drawn) {
         passPromptAlert = new Alert(Alert.AlertType.INFORMATION);
         passPromptAlert.setTitle("Pass or Play");
         passPromptAlert.setContentText("Choose to play card or pass.");
