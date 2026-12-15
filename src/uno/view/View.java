@@ -22,8 +22,8 @@ import java.util.Map;
  * When {@code DEBUG} is on, it prints the table to the console on every turn.
  */
 public class View implements ControllerListener {
-    /** Set to false to stop printing the table to the console while the game runs. */
-    private static final boolean DEBUG = true;
+    /** Set to true to print the table to the console on every turn while the game runs. */
+    private static final boolean DEBUG = false;
 
     private Stage primaryStage;
     private MainMenu mainMenu = new MainMenu(this);
@@ -171,7 +171,6 @@ public class View implements ControllerListener {
                 event -> {
                     Card clickedCard = event.getCard();
                     controller.onClickCard(clickedCard);
-                    System.out.println("card clicked!");
                 }
         );
         cardTable.addEventHandler(
