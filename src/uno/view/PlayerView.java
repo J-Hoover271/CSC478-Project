@@ -11,10 +11,12 @@ public class PlayerView extends Pane {
     private final Label nameLabel;
     private final Label score = new Label("Score: 0");
     private final Player player;
+    private final PlayerPosition position;
 
     // player may be null
     PlayerView(Player player, PlayerPosition position) {
         this.player = player;
+        this.position = position;
 
         String playerName = player == null ? "Not playing" : player.getName();
 
@@ -61,6 +63,22 @@ public class PlayerView extends Pane {
 
     public Player getPlayer() {
         return player;
+    }
+
+    public PlayerPosition getPosition() {
+        return position;
+    }
+
+    /**
+     * Debug description, e.g. {@code PlayerView[BOTTOM, User, Score: 0, HandView[...]]}
+     * or {@code PlayerView[TOP, empty seat]}.
+     */
+    @Override
+    public String toString() {
+        if (player == null) {
+            return "PlayerView[" + position + ", empty seat]";
+        }
+        return "PlayerView[" + position + ", " + player.getName() + ", " + score.getText() + ", " + handView + "]";
     }
 
     @Override
