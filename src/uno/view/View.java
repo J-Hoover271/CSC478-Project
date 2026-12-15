@@ -1,5 +1,6 @@
 package uno.view;
 
+import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -29,8 +30,6 @@ public class View implements ControllerListener {
     private CardTable cardTable;
     private ViewListener controller;
 
-    private ButtonType quit;
-    private ButtonType newGame;
     private Alert gameOver;
 
     /**
@@ -122,16 +121,25 @@ public class View implements ControllerListener {
         gameOver.setTitle("Game Over");
         gameOver.setContentText(winner.getName() + " won the game!");
 
-
-        quit = new ButtonType("Quit");
-        newGame = new ButtonType("New Game");
+        ButtonType quit = new ButtonType("Quit");
+        ButtonType newGame = new ButtonType("New Game");
 
         gameOver.getButtonTypes().setAll(quit, newGame);
 
         Button quitButton = (Button) gameOver.getDialogPane().lookupButton(quit);
         Button gameButton = (Button) gameOver.getDialogPane().lookupButton(newGame);
 
+        quitButton.addEventFilter(ActionEvent.ACTION, e -> {
+            e.consume();
+            controller.onQuitFromGameOverMenu();
+        });
 
+        gameButton.addEventFilter(ActionEvent.ACTION, e -> {
+            e.consume();
+            controller.onResetGameClick();
+        });
+
+        gameOver.show();
     }
 
     @Override
