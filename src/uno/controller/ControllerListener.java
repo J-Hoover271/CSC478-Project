@@ -49,7 +49,7 @@ public interface ControllerListener {
     void showColorPrompt();
 
     // Requirement 7.7.0: offer to play or keep a playable drawn card.
-    void showPassPrompt();
+    void showPassPrompt(Card drawn);
 
     // Requirement 7.1.0: show the player's hand.
     void addCardToHand(Player player, Card card);

@@ -250,7 +250,7 @@ public class View implements ControllerListener {
     }
 
     @Override
-    public void showPassPrompt() {
+    public void showPassPromptCard(Card drawn) {
 
         passPromptAlert = new Alert(Alert.AlertType.INFORMATION);
         passPromptAlert.setTitle("Pass or Play");

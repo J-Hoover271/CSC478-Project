@@ -97,7 +97,7 @@ public class Controller implements GameListener, ViewListener {
     // Requirement 7.7.0: after a playable card is drawn, the screen offers to play or keep it.
     public void onAwaitingPlayOrPass(Player player, Card drawn) {
         if (player.isHuman()) {
-            view.showPassPrompt();
+            view.showPassPrompt(drawn);
         }
         // could also show the AI thinking here
         // something like view.showAIPlayOrPass() with a time delay
