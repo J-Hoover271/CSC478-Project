@@ -238,7 +238,6 @@ public class View implements ControllerListener {
 
     @Override
     public void showPassPrompt(Card drawn) {
-        System.out.println("prompt triggered");
         passPromptAlert = new Alert(Alert.AlertType.INFORMATION);
         passPromptAlert.setTitle("Pass or Play");
         passPromptAlert.setContentText("Choose to play card or pass.");
@@ -253,18 +252,17 @@ public class View implements ControllerListener {
         Button playButton = (Button) passPromptAlert.getDialogPane().lookupButton(play);
 
         passButton.addEventFilter(ActionEvent.ACTION, e -> {
-            e.consume();
             controller.onClickPass();
         });
 
         playButton.addEventFilter(ActionEvent.ACTION, e -> {
-            e.consume();
-            passPromptAlert.close();
+            if (passPromptAlert != null && passPromptAlert.isShowing()) {
+
+                passPromptAlert.close();
+            }
             controller.onClickCard(drawn);
         });
-
         passPromptAlert.show();
-        passPromptAlert.close();
     }
 
     public void addCardToHand(Player player, Card card) {
@@ -279,7 +277,6 @@ public class View implements ControllerListener {
 
     @Override
     public void hidePassPrompt() {
-        System.out.println("prompt closed");
         passPromptAlert.close();
     }
 
