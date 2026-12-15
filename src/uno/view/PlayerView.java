@@ -10,6 +10,7 @@ public class PlayerView extends Pane {
     private final HandView handView;
     private final Label nameLabel;
     private final Label score = new Label("Score: 0");
+    private final Label myTurn = new Label("My Turn!");
     private final Player player;
     private final PlayerPosition position;
 
@@ -38,8 +39,10 @@ public class PlayerView extends Pane {
         nameLabel = new Label(playerName);
         nameLabel.getStyleClass().add("regular-label");
         score.getStyleClass().add("regular-label");
+        myTurn.getStyleClass().add("regular-label");
+        myTurn.setVisible(false);
 
-        VBox labels = new VBox(5, nameLabel, score);
+        VBox labels = new VBox(5, nameLabel, score, myTurn);
         labels.setAlignment(Pos.CENTER);
 
         if (position == PlayerPosition.TOP || position == PlayerPosition.RIGHT) {
@@ -84,5 +87,9 @@ public class PlayerView extends Pane {
     @Override
     protected void layoutChildren() {
         layout.resizeRelocate(0, 0, getWidth(), getHeight());
+    }
+
+    public void setCurrent(boolean current) {
+        myTurn.setVisible(current);
     }
 }

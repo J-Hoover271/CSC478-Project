@@ -90,7 +90,9 @@ public class CardTable extends Scene {
     }
 
     public void setCurrentPlayer(Player current) {
+        currentPlayerView.setCurrent(false);
         currentPlayerView = getPlayerView(current);
+        currentPlayerView.setCurrent(true);
     }
 
     public void newRound() {
