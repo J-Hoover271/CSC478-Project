@@ -97,7 +97,6 @@ public class CardTable extends Scene {
         for (PlayerView playerView : playerViews) {
             playerView.getHandView().removeAllCards();
         }
-        discardView = new DiscardView();
     }
 
     public PlayerView getPlayerView(Player player) {

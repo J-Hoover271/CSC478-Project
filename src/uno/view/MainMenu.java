@@ -11,6 +11,8 @@ import uno.player.AIPlayer;
 import uno.player.Player;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class MainMenu extends Scene {
     View view;
@@ -50,11 +52,11 @@ public class MainMenu extends Scene {
             ArrayList<Player> players = new ArrayList<>();
             Player human = new Player("User");
             players.add(human);
+            List<String> names = Arrays.asList("User", "Sophie", "Sami", "Jacob");
             for (int i = 1; i < comboBox.getValue() + 1; i++) {
-                Player AI = new AIPlayer("Opponent" + i);
+                Player AI = new AIPlayer(names.get(i));
                 players.add(AI);
             }
-            System.out.println(players);
             view.getController().onNewGameClick(players);
         });
 
