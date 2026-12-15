@@ -205,7 +205,6 @@ public class View implements ControllerListener {
         });
 
         gameButton.addEventFilter(ActionEvent.ACTION, e -> {
-            e.consume();
             controller.onResetGameClick();
         });
 
