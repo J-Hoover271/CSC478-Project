@@ -2,56 +2,53 @@ package uno.view;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
-import uno.cards.Card;
+import javafx.scene.layout.*;
 import uno.player.Player;
-import uno.view.PlayerPosition;
 
-public class PlayerView extends VBox {
-    HandView handView;
-    Label nameLabel;
-    Label score;
-    PlayerPosition position;
-    Player player;
+public class PlayerView extends Pane {
+    private final Pane layout;
+    private final HandView handView;
+    private final Label nameLabel;
+    private final Label score = new Label("Score: 0");
+    private final Player player;
 
     // player may be null
     PlayerView(Player player, PlayerPosition position) {
         this.player = player;
-        this.position = position;
-        super(10);
-        this.setAlignment(Pos.CENTER);
 
-        if (position == PlayerPosition.RIGHT || position == PlayerPosition.LEFT) {
-            VBox hand = new VBox();
-            hand.setAlignment(Pos.CENTER);
-            hand.setSpacing(-40);
+        String playerName = player == null ? "Not playing" : player.getName();
+
+        if (position == PlayerPosition.LEFT || position == PlayerPosition.RIGHT) {
+            HBox hbox = new HBox(10);
+            hbox.setAlignment(Pos.CENTER);
+            layout = hbox;
             handView = new HandView(new VBox());
         } else {
-            HBox hand = new HBox();
+            VBox vbox = new VBox(10);
+            vbox.setAlignment(Pos.CENTER);
+            layout = vbox;
             handView = new HandView(new HBox());
-            hand.setAlignment(Pos.CENTER);
-            hand.setSpacing(-20);
         }
 
-        //op1 labels
-        score = new Label("Score: 0");
-        nameLabel = new Label(player.getName());
+        layout.setMinSize(0, 0);
+        layout.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+
+        nameLabel = new Label(playerName);
         nameLabel.getStyleClass().add("regular-label");
         score.getStyleClass().add("regular-label");
 
-        VBox labelsVBox = new VBox(5, nameLabel, score);
-        labelsVBox.setAlignment(Pos.CENTER);
-
-
+        VBox labels = new VBox(5, nameLabel, score);
+        labels.setAlignment(Pos.CENTER);
 
         if (position == PlayerPosition.TOP || position == PlayerPosition.RIGHT) {
-            this.getChildren().addAll(labelsVBox, handView);
+            layout.getChildren().addAll(labels, handView);
         } else {
-            this.getChildren().addAll(handView, labelsVBox);
+            layout.getChildren().addAll(handView, labels);
         }
 
+        getChildren().add(layout);
 
+        setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
     }
 
     public void updateScore(int score) {
@@ -64,5 +61,10 @@ public class PlayerView extends VBox {
 
     public Player getPlayer() {
         return player;
+    }
+
+    @Override
+    protected void layoutChildren() {
+        layout.resizeRelocate(0, 0, getWidth(), getHeight());
     }
 }

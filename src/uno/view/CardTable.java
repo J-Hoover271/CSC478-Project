@@ -47,12 +47,15 @@ public class CardTable extends Scene {
         """;
 
     public CardTable(View view, List<Player> players) {
-        this.view = view;
         VBox vbox = new VBox(20);
         super(vbox, 1000, 700);
 
+        this.view = view;
+        this.playerViewsFromPlayers(players);
+
         HBox cardPiles = new HBox(70, new DeckView(), new DiscardView());
         cardPiles.setAlignment(Pos.CENTER);
+
 
 
         BorderPane gameArea = new BorderPane(cardPiles, top, right, user, left);
@@ -76,15 +79,12 @@ public class CardTable extends Scene {
         VBox.setVgrow(footer, Priority.NEVER);
     }
 
-    private void playerViewsFromPlayers(ArrayList<Player> players) {
-        for (int i = players.size(); i < 4; i++) {
-            players.add(null);
-        }
-
+    private void playerViewsFromPlayers(List<Player> players) {
+        players = List.copyOf(players);
         user = new PlayerView(players.get(0), PlayerPosition.BOTTOM);
-        left = new PlayerView(players.get(1), PlayerPosition.LEFT);
-        top = new PlayerView(players.get(2), PlayerPosition.TOP);
-        right = new PlayerView(players.get(3), PlayerPosition.RIGHT);
+        left = new PlayerView(players.size() > 1 ? players.get(1) : null, PlayerPosition.LEFT);
+        top = new PlayerView(players.size() > 2 ? players.get(2) : null, PlayerPosition.TOP);
+        right = new PlayerView(players.size() > 3 ? players.get(3) : null, PlayerPosition.RIGHT);
 
         playerViews = Arrays.asList(user, left, top, right);
     }

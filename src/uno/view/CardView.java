@@ -20,6 +20,7 @@ public class CardView extends StackPane {
         rectangle = new Rectangle(50, 80);
         rectangle.setStroke(Color.BLACK);
         rectangle.setStrokeWidth(4);
+        rectangle.setFill(Color.WHITE);
 
         text = new Text(card.getValue().getLabel());
 
@@ -39,12 +40,12 @@ public class CardView extends StackPane {
         }
     }
 
-    private void showCard() {
+    public void showCard() {
         colorRectangle(card.getColor());
         this.getChildren().add(text);
     }
 
-    private void hideCard() {
+    public void hideCard() {
         colorRectangle(CardColor.NONE);
         this.getChildren().remove(text);
     }

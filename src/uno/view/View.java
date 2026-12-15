@@ -136,7 +136,7 @@ public class View implements ControllerListener {
     }
 
     public void addCardToHand(Player player, Card card) {
-            cardTable.getPlayerView(player).getHandView().addCardToHand(card);
+        cardTable.getPlayerView(player).getHandView().addCardToHand(card, player.isHuman());
     }
 
     @Override

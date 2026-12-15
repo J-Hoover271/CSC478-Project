@@ -54,6 +54,7 @@ public class MainMenu extends Scene {
                 Player AI = new AIPlayer("Opponent" + i);
                 players.add(AI);
             }
+            System.out.println(players);
             view.getController().onNewGameClick(players);
         });
 
