@@ -17,8 +17,8 @@ import java.util.Random;
  */
 public class AIPlayer extends Player {
     /** How often the AI remembers to call UNO when it is down to one card. */
-    // Requirement 4.3.0: computer players call UNO 75% of the time.
-    public static final double CALL_UNO_CHANCE = 0.75;
+    // Requirement 4.3.0: computer players call UNO 50% of the time.
+    public static final double CALL_UNO_CHANCE = 0.50;
 
     private final Random random;
 

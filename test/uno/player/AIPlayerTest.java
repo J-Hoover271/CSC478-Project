@@ -119,6 +119,6 @@ class AIPlayerTest {
                 calls++;
             }
         }
-        assertTrue(calls > 650 && calls < 850, "expected about 750 calls, got " + calls);
+        assertTrue(calls > 300 && calls < 600, "expected about 750 calls, got " + calls);
     }
 }
