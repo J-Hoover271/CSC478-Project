@@ -18,6 +18,7 @@ public class WildDrawFourCard extends Card {
      *
      * @param ctx the round to apply the effect to
      */
+    // Requirement 3.5.0: Wild Draw Four makes the next player draw 4 cards and lose a turn (the color choice is in Round.chooseColor).
     @Override
     public void play(CardEffectContext ctx) {
         ctx.nextPlayerDraws(4);

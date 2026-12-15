@@ -18,6 +18,7 @@ public class WildCard extends Card {
      *
      * @param ctx unused
      */
+    // Requirement 3.4.0: a Wild only lets the player choose the active color (see Round.playCard and Round.chooseColor).
     @Override
     public void play(CardEffectContext ctx) { }
 }

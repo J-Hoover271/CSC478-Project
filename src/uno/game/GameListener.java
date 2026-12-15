@@ -65,6 +65,13 @@ public interface GameListener {
     default void onCardDealt(Player player, Card card) {}
 
     /**
+     * A card was discarded from the deck at the start of a round. Called once at the start of the round,
+     * before the first {@link #onTurnChanged}
+     * @param card  the card flipped
+     */
+    default void onTopCardFlipped(Card card) {}
+
+    /**
      * A player chose to draw a card. Not called for penalty cards (Draw Two, Wild Draw Four, or
      * being caught not calling UNO); those show up through {@link #onStateChanged()}.
      *
@@ -80,6 +87,15 @@ public interface GameListener {
      * @param card   the card played
      */
     default void onCardPlayed(Player player, Card card) {}
+
+    /**
+     * A card/cards was given to a player, either through Draw Two, Wild Draw Four, or being caught by
+     * not calling UNO
+     *
+     * @param player the player who receives the card/cards
+     * @param card the card given
+     */
+    default void onCardPenalty(Player player, Card card) {}
 
     /**
      * A wild was played and the round is waiting for {@link Game#chooseColor}. For a human,

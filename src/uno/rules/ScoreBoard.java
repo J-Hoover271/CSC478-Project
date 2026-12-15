@@ -14,6 +14,7 @@ import java.util.Map;
  */
 public class ScoreBoard {
     /** The score that wins the game. */
+    // Requirement 5.3.0: the game ends when a player reaches 500 points.
     public static final int TARGET_SCORE = 500;
 
     private final Map<Player, Integer> scores = new LinkedHashMap<>();
@@ -26,6 +27,7 @@ public class ScoreBoard {
      * @return the points awarded this round
      * @throws IllegalArgumentException if {@code winner} is {@code null}
      */
+    // Requirement 5.2.0: the round winner scores the cards left in every other hand.
     public int addPoints(Player winner, List<Player> players) {
         if (winner == null) {
             throw new IllegalArgumentException("A round winner is required.");
@@ -61,6 +63,7 @@ public class ScoreBoard {
      *
      * @return {@code true} if any player has reached {@link #TARGET_SCORE}
      */
+    // Requirement 5.3.0: checks whether any player has reached the target score.
     public boolean hasWinner() {
         for (int score : scores.values()) {
             if (score >= TARGET_SCORE) {

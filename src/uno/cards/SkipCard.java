@@ -19,6 +19,7 @@ public class SkipCard extends Card {
      *
      * @param ctx the round to apply the effect to
      */
+    // Requirement 3.1.0: Skip makes the next player lose a turn.
     @Override
     public void play(CardEffectContext ctx) {
         ctx.skipNextPlayer();

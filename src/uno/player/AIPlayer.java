@@ -17,6 +17,7 @@ import java.util.Random;
  */
 public class AIPlayer extends Player {
     /** How often the AI remembers to call UNO when it is down to one card. */
+    // Requirement 4.3.0: computer players call UNO 75% of the time.
     public static final double CALL_UNO_CHANCE = 0.75;
 
     private final Random random;
@@ -61,6 +62,7 @@ public class AIPlayer extends Player {
      * @param playableCards the cards the AI may legally play this turn, in hand order
      * @return the card to play, or {@code null} if {@code playableCards} is empty
      */
+    // Requirement 6.1.0: the computer picks only from cards that are already legal.
     public Card chooseCard(List<Card> playableCards) {
         for (Card card : playableCards) {
             if (CardValue.ACTIONS.contains(card.getValue())) {
@@ -90,6 +92,7 @@ public class AIPlayer extends Player {
      *
      * @return the chosen color; {@link CardColor#RED} if the hand holds no colored cards. Never {@link CardColor#NONE}.
      */
+    // Requirement 6.2.0: after a Wild, the computer chooses the color it holds most.
     public CardColor chooseWildColor() {
         Map<CardColor, Integer> colorCounts = new EnumMap<>(CardColor.class);
         for (Card card : getHand().getCards()) {
@@ -126,6 +129,7 @@ public class AIPlayer extends Player {
      *
      * @return {@code true} with probability {@link #CALL_UNO_CHANCE}
      */
+    // Requirement 4.3.0: the computer sometimes forgets to call UNO.
     public boolean shouldCallUno() {
         return random.nextDouble() < CALL_UNO_CHANCE;
     }

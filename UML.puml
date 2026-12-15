@@ -339,6 +339,69 @@ package "uno.game" {
         TurnManager --> Player
 }
 
+package "uno.controller" {
+    interface ControllerListener {
+        +addListener(viewListener : ViewListener) : void
+        +showMainMenu() : void
+        +showNewGameState() : void
+        +showNewRoundState() : void
+        +showRoundOver(winner : Player, pointsWon : int) : void
+        +hideRoundOver() : void
+        +showGameOver(winner : Player) : void
+        +hideGameOver() : void
+        +handToDiscard(player : Player, card : Card) : void
+        +addCardToHand(player : Player, card : Card) : void
+        +updateTurn(current : Player) : void
+        +updateScore(player : Player, newScore : int) : void
+        +showColorPrompt() : void
+        +hideColorPrompt() : void
+        +showChosenColor() : void
+        +showPassPrompt() : void
+        +hidePassPrompt() : void
+        +showUnoCalled(player : Player) : void
+        +showUnoCaught(caught : Player, catcher : Player) : void
+        +showError(message : String) : void
+    }
+
+    class Controller {
+        -game : Game
+        -view : ControllerListener
+
+        ~Controller()
+        -destructGame() : void
+        -quitToMainMenu() : void
+        .. GameListener ..
+        +onStateChanged() : void
+        +onRoundOver(winner : Player, pointsWon : int) : void
+        +onGameOver(winner : Player) : void
+        +onCardDealt(player : Player, card : Card) : void
+        +onCardDrawn(player : Player, card : Card) : void
+        +onCardPlayed(player : Player, card : Card) : void
+        +onAwaitingColor(player : Player) : void
+        +onColorChosen(player : Player, color : CardColor) : void
+        +onAwaitingPlayOrPass(player : Player, drawn : Card) : void
+        +onUnoCalled(player : Player) : void
+        +onUnoCaught(caught : Player, catcher : Player) : void
+        +onTurnChanged(current : Player) : void
+        .. ViewListener ..
+        +onNewGameClick(players : ArrayList<Player>) : void
+        +onQuitFromGame() : void
+        +onQuitFromNextRoundMenu() : void
+        +onQuitFromGameOverMenu() : void
+        +onNextRoundClick() : void
+        +onResetGameClick() : void
+        +onClickCard(card : Card) : void
+        +onClickDrawPile() : void
+        +onClickPass() : void
+        +onClickChooseColor(color : CardColor) : void
+        +onUnoClick() : void
+    }
+
+        Controller ..|> GameListener
+        Controller --> Game : drives
+        Controller --> ControllerListener : updates
+}
+
 package "uno.app" {
     class main {
         {static} +main(args : String[]) : void
