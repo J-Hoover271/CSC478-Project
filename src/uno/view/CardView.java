@@ -44,7 +44,7 @@ public class CardView extends StackPane {
         this.getChildren().addAll(rectangle);
     }
 
-    private void colorRectangle(CardColor cardColor) {
+    public void setColor(CardColor cardColor) {
         switch (cardColor) {
             case NONE -> rectangle.setFill(Color.WHITE);
             case RED -> rectangle.setFill(Color.RED);
@@ -55,12 +55,12 @@ public class CardView extends StackPane {
     }
 
     public void showCard() {
-        colorRectangle(card.getColor());
+        setColor(card.getColor());
         text.setVisible(true);
     }
 
     public void hideCard() {
-        colorRectangle(CardColor.NONE);
+        setColor(CardColor.NONE);
         text.setVisible(false);
     }
 

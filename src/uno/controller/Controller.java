@@ -65,6 +65,10 @@ public class Controller implements GameListener, ViewListener {
         view.addCardToHand(player, card);
     }
 
+    public void onTopCardFlipped(Card card) {
+        view.handToDiscard(null, card);
+    }
+
     public void onCardDrawn(Player player, Card card) {
         view.addCardToHand(player, card);
     }
@@ -73,15 +77,21 @@ public class Controller implements GameListener, ViewListener {
         view.handToDiscard(player, card);
     }
 
+    public void onCardPenalty(Player player, Card card) {
+        view.addCardToHand(player, card);
+    }
+
     // Requirement 7.6.0: after a Wild, the screen offers the four colors.
     public void onAwaitingColor(Player player) {
-        view.showColorPrompt();
+        if (player.isHuman()) {
+            view.showColorPrompt();
+        }
     }
 
     // Requirement 7.1.0: show the active color.
     public void onColorChosen(Player player, CardColor color) {
         // hiding the color prompt handled by onClickChooseColor
-        view.showChosenColor(); // Will be hidden after a time delay by the view
+        view.showChosenColor(color); // Will be hidden after a time delay by the view
     }
 
     // Requirement 7.7.0: after a playable card is drawn, the screen offers to play or keep it.
@@ -119,7 +129,6 @@ public class Controller implements GameListener, ViewListener {
         game = new Game(players);
         game.addListener(this);
         game.start();
-        // view.handToDiscard(null, game.getCurrentRound().getTopCard());
     }
 
     public void onQuitFromGame() {
