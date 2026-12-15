@@ -39,6 +39,7 @@ public class View implements ControllerListener {
     private Alert colorPrompt;
     private Alert gameOverAlert;
     private Alert roundOverAlert;
+    private Alert showPassPrompt;
 
     /**
      * Registers a listener to be told about changes.
@@ -252,6 +253,7 @@ public class View implements ControllerListener {
 
     @Override
     public void showPassPrompt() {
+
 
 
     }
