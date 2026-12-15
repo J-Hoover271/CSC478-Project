@@ -2,6 +2,7 @@ package uno.view;
 
 import javafx.event.Event;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -14,6 +15,8 @@ import uno.cards.CardValue;
 import uno.controller.ControllerListener;
 import uno.player.AIPlayer;
 import uno.player.Player;
+
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -108,7 +111,10 @@ public class View implements ControllerListener {
 
     @Override
     public void showGameOver(Player winner) {
-
+        Alert gameOver = new Alert(Alert.AlertType.INFORMATION);
+        gameOver.setTitle("Game Over");
+        gameOver.setContentText(winner.getName() + " won the game!");
+        gameOver.showAndWait();
     }
 
     @Override
@@ -118,6 +124,10 @@ public class View implements ControllerListener {
 
     @Override
     public void showRoundOver(Player winner, int pointsWon) {
+        Alert roundOver = new Alert(Alert.AlertType.INFORMATION);
+        roundOver.setTitle("Round Over");
+        roundOver.setContentText(winner.getName() + " won the round! " + "Points Won: " + pointsWon);
+        roundOver.showAndWait();
 
     }
 
@@ -175,16 +185,28 @@ public class View implements ControllerListener {
 
     @Override
     public void showUnoCalled(Player player) {
-
+        Alert unoCalled = new Alert(Alert.AlertType.INFORMATION);
+        unoCalled.setTitle("UNO");
+        unoCalled.setContentText(player.getName() + " called UNO");
+        unoCalled.showAndWait();
     }
 
     @Override
     public void showUnoCaught(Player caught, Player catcher) {
-
+        Alert UnoCaught = new Alert(Alert.AlertType.INFORMATION);
+        UnoCaught.setTitle("Forgot to call UNO!");
+        UnoCaught.setContentText(caught.getName() + " forgot to call UNO!" +
+                caught.getName() + " draw two cards."
+                + catcher.getName() + " caught " + caught.getName());
+        UnoCaught.showAndWait();
     }
 
     @Override
     public void showError(String message) {
+        Alert error = new Alert(Alert.AlertType.ERROR);
+        error.setTitle("Error");
+        error.setContentText(message);
+        error.showAndWait();
 
     }
 
