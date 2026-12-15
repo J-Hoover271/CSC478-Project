@@ -23,6 +23,7 @@ public class main {
      *
      * @param args unused
      */
+    // Requirement 1.5.0: the human is seated first, so they take the first turn.
     public static void main(String[] args) {
         Player you = new Player("You");
         List<Player> players = List.of(you, new AIPlayer("AI 1"), new AIPlayer("AI 2"));

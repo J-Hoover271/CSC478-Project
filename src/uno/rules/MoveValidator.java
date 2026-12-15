@@ -30,6 +30,7 @@ public class MoveValidator {
      * @param activeColor the color to match (the chosen color if the top card is wild)
      * @return {@code true} if the card is wild, matches {@code activeColor}, or has the same value as {@code topCard}
      */
+    // Requirement 2.1.0: playable if Wild, matches the active color, or matches the top card's number or symbol.
     public boolean isLegalPlay(Card card, Card topCard, CardColor activeColor) {
         return card.isWild() || card.getColor() == activeColor || card.getValue() == topCard.getValue();
     }

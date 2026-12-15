@@ -20,6 +20,7 @@ public class ReverseCard extends Card {
      *
      * @param ctx the round to apply the effect to
      */
+    // Requirement 3.2.0: Reverse changes the direction of play (the two-player skip is in TurnManager.reverse).
     @Override
     public void play(CardEffectContext ctx) {
         ctx.reverseDirection();

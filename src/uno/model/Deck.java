@@ -20,6 +20,7 @@ public class Deck {
      * two each of 1 to 9, and two each of Skip, Reverse and Draw Two. Plus four Wild and four
      * Wild Draw Four cards.
      */
+    // Requirement 1.2.0: 108-card deck; per color one 0 and two each of 1-9, Skip, Reverse, Draw Two; plus 4 Wild and 4 Wild Draw Four.
     public Deck() {
         for (CardColor color : CardColor.COLORS) {
             deck.add(new NumberCard(color, CardValue.ZERO));
@@ -82,6 +83,7 @@ public class Deck {
      *
      * @param playedCards the cards to add
      */
+    // Requirement 2.4.0: the recycled discards are shuffled back into the draw pile.
     public void restock(List<Card> playedCards) {
         deck.addAll(playedCards);
         this.shuffle();

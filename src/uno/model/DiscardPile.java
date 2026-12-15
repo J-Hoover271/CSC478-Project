@@ -26,6 +26,7 @@ public class DiscardPile {
      *
      * @param deck the deck to draw the starting card from; must contain at least one non-wild card
      */
+    // Requirement 1.4.0: the first discard is never a Wild; a wild is shuffled back and another card turned over.
     public DiscardPile(Deck deck) {
         topCard = deck.draw();
         while (topCard.isWild()) {
@@ -89,6 +90,7 @@ public class DiscardPile {
      *
      * @return the removed cards; empty if the pile held only its top card
      */
+    // Requirement 2.4.0: every discard except the top card goes back to refill the draw pile.
     public List<Card> refillDeck() {
         ArrayList<Card> cards = new ArrayList<>();
         for (Card card : discardPile) {
