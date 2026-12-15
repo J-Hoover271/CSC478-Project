@@ -14,6 +14,13 @@ import uno.player.Player;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The JavaFX user interface. It switches between the start screen ({@link MainMenu}) and the
+ * game screen ({@link CardTable}), and shows the pop-up dialogs. The Controller drives it through
+ * {@link ControllerListener}; it reports the user's clicks to its {@link ViewListener}.
+ * <p>
+ * When {@code DEBUG} is on, it prints the table to the console on every turn.
+ */
 public class View implements ControllerListener {
     /** Set to false to stop printing the table to the console while the game runs. */
     private static final boolean DEBUG = true;
@@ -27,6 +34,12 @@ public class View implements ControllerListener {
     private Alert gameOverAlert;
     private Alert roundOverAlert;
     private Alert passPromptAlert;
+
+    /**
+     * Creates the View with its start screen. Call {@link #start} to show it.
+     */
+    public View() {
+    }
 
     /**
      * Registers a listener to be told about changes.
@@ -46,12 +59,22 @@ public class View implements ControllerListener {
         controller = null;
     }
 
+    /**
+     * Shows the start screen in the given window.
+     *
+     * @param primaryStage the main window
+     */
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
         showScene(mainMenu);
     }
 
 
+    /**
+     * Returns the listener told about the user's clicks.
+     *
+     * @return the controller, or {@code null} if none is registered
+     */
     public ViewListener getController() {
         return controller;
     }
@@ -76,6 +99,11 @@ public class View implements ControllerListener {
         scene.getStylesheets().add(css);
     }
 
+    /**
+     * Builds the large "UNO" title used on both screens.
+     *
+     * @return a new title label
+     */
     public Label buildUnoLabel() {
         Label unoLabel = new Label("UNO");
         unoLabel.getStyleClass().add("uno-label");
@@ -106,21 +134,35 @@ public class View implements ControllerListener {
     // ---------------------------------------
     // ControllerListener methods
     // ---------------------------------------
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void showMainMenu() {
         showScene(mainMenu);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void showNewRoundState() {
         cardTable.newRound();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void hideRoundOver() {
         roundOverAlert.close();
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Builds a new {@link CardTable} and passes its card and draw-pile clicks to the controller.
+     */
     @Override
     public void showNewGameState(List<Player> players) {
         cardTable = new CardTable(this, players);
@@ -141,6 +183,9 @@ public class View implements ControllerListener {
         showScene(cardTable);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void showGameOver(Player winner) {
         gameOverAlert = new Alert(Alert.AlertType.INFORMATION);
@@ -168,12 +213,20 @@ public class View implements ControllerListener {
         gameOverAlert.show();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void hideGameOver() {
         gameOverAlert.close();
 
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Waits until the dialog is closed.
+     */
     @Override
     public void showRoundOver(Player winner, int pointsWon) {
         roundOverAlert = new Alert(Alert.AlertType.INFORMATION);
@@ -202,6 +255,9 @@ public class View implements ControllerListener {
         roundOverAlert.showAndWait();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void handToDiscard(Player player, Card card) {
         CardView cardView;
@@ -214,6 +270,9 @@ public class View implements ControllerListener {
         debugLog((player == null ? "Starting card flipped" : player.getName() + " played") + ": " + card);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void showColorPrompt() {
         Map<ButtonType, CardColor> colors = Map.of(
@@ -237,6 +296,9 @@ public class View implements ControllerListener {
         colorPrompt.show();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void showPassPrompt(Card drawn) {
         passPromptAlert = new Alert(Alert.AlertType.INFORMATION);
@@ -266,31 +328,55 @@ public class View implements ControllerListener {
         passPromptAlert.show();
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void addCardToHand(Player player, Card card) {
         cardTable.getPlayerView(player).getHandView().addCardToHand(card, player.isHuman());
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Waits until the dialog is closed.
+     */
+    @Override
     public void showCardPlayed(Player player, Card card) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION, player.getName() + " played a " + card.toString());
         alert.showAndWait();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void updateTurn(Player current) {
         cardTable.setCurrentPlayer(current);
         debugTable(current.getName() + "'s turn");
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void hidePassPrompt() {
         passPromptAlert.close();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void hideColorPrompt() {
         colorPrompt.close();
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Also colors the top card of the discard pile.
+     */
     @Override
     public void showChosenColor(CardColor color) {
         Alert newColorAlert = new Alert(Alert.AlertType.INFORMATION);
@@ -300,6 +386,9 @@ public class View implements ControllerListener {
         newColorAlert.showAndWait();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     //Displays updated player's score depending on who won the round.
     @Override
     public void updateScore(Player player, int newScore) {
@@ -307,6 +396,9 @@ public class View implements ControllerListener {
     }
 
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void showUnoCalled(Player player) {
         Alert unoCalled = new Alert(Alert.AlertType.INFORMATION);
@@ -315,6 +407,9 @@ public class View implements ControllerListener {
         unoCalled.showAndWait();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void showUnoCaught(Player caught, Player catcher) {
         Alert unoCaught = new Alert(Alert.AlertType.INFORMATION);
@@ -325,6 +420,9 @@ public class View implements ControllerListener {
         unoCaught.showAndWait();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void showError(String message) {
         Alert error = new Alert(Alert.AlertType.ERROR);

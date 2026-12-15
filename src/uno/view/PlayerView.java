@@ -5,6 +5,10 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import uno.player.Player;
 
+/**
+ * One seat at the table: the player's hand plus their name, score and a "My Turn!" marker.
+ * A seat with no player shows "Not playing".
+ */
 public class PlayerView extends Pane {
     private final Pane layout;
     private final HandView handView;
@@ -14,7 +18,12 @@ public class PlayerView extends Pane {
     private final Player player;
     private final PlayerPosition position;
 
-    // player may be null
+    /**
+     * Creates the seat. Left and right seats lay the hand out vertically; top and bottom, horizontally.
+     *
+     * @param player   the player in this seat, or {@code null} if the seat is empty
+     * @param position where the seat is on the table
+     */
     PlayerView(Player player, PlayerPosition position) {
         this.player = player;
         this.position = position;
@@ -56,18 +65,38 @@ public class PlayerView extends Pane {
         setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
     }
 
+    /**
+     * Shows a new total score for this player.
+     *
+     * @param score the player's total score
+     */
     public void updateScore(int score) {
         this.score.setText("Score: " + score);
     }
 
+    /**
+     * Returns the view of this player's hand.
+     *
+     * @return the hand view
+     */
     public HandView getHandView() {
         return handView;
     }
 
+    /**
+     * Returns the player in this seat.
+     *
+     * @return the player, or {@code null} if the seat is empty
+     */
     public Player getPlayer() {
         return player;
     }
 
+    /**
+     * Returns where this seat is on the table.
+     *
+     * @return the seat's position
+     */
     public PlayerPosition getPosition() {
         return position;
     }
@@ -84,11 +113,19 @@ public class PlayerView extends Pane {
         return "PlayerView[" + position + ", " + player.getName() + ", " + score.getText() + ", " + handView + "]";
     }
 
+    /**
+     * Stretches the seat's layout to fill this pane.
+     */
     @Override
     protected void layoutChildren() {
         layout.resizeRelocate(0, 0, getWidth(), getHeight());
     }
 
+    /**
+     * Shows or hides the "My Turn!" marker.
+     *
+     * @param current {@code true} if it is this player's turn
+     */
     public void setCurrent(boolean current) {
         myTurn.setVisible(current);
     }

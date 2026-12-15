@@ -21,6 +21,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * The game screen: the four seats, the draw and discard piles, a header with Quit and Rules
+ * buttons, and the UNO button.
+ */
 public class CardTable extends Scene {
     private View view;
     PlayerView top;
@@ -47,6 +51,12 @@ public class CardTable extends Scene {
         Face value, Draw Two/Skip/Reverse: 20 points each, Wild/Wild Draw Four: 50 points each
         """;
 
+    /**
+     * Builds the game screen for the given players.
+     *
+     * @param view    the view that owns this screen
+     * @param players the players, human first; empty seats are left for games with fewer than four
+     */
     public CardTable(View view, List<Player> players) {
         VBox vbox = new VBox(20);
         super(vbox, 1000, 700);
@@ -89,18 +99,33 @@ public class CardTable extends Scene {
         playerViews = Arrays.asList(user, left, top, right);
     }
 
+    /**
+     * Moves the "My Turn!" marker to the given player.
+     *
+     * @param current the player whose turn it is
+     */
     public void setCurrentPlayer(Player current) {
         currentPlayerView.setCurrent(false);
         currentPlayerView = getPlayerView(current);
         currentPlayerView.setCurrent(true);
     }
 
+    /**
+     * Clears every hand, ready for the next deal.
+     */
     public void newRound() {
         for (PlayerView playerView : playerViews) {
             playerView.getHandView().removeAllCards();
         }
     }
 
+    /**
+     * Returns the seat of the given player.
+     *
+     * @param player a player in this game
+     * @return that player's seat
+     * @throws IllegalArgumentException if the player is not at this table
+     */
     public PlayerView getPlayerView(Player player) {
         for (PlayerView playerView : playerViews) {
             if (playerView.getPlayer() == null) continue;
@@ -109,6 +134,11 @@ public class CardTable extends Scene {
         throw new IllegalArgumentException("getPlayerView(Player) must be passed player in playerViews");
     }
 
+    /**
+     * Returns the discard pile.
+     *
+     * @return the discard pile view
+     */
     public DiscardView getDiscardView() {
         return discardView;
     }

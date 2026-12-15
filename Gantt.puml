@@ -1,49 +1,49 @@
 @startgantt
-title UNO Project Timeline
+title UNO Project Timeline (actual dates from git history, updated 2026-12-15)
 Project starts 2026-10-24
+printscale daily zoom 2
+today is 2026-12-15 and is colored in #FDE68A
 
+-- Planning --
+[Introductions and Design] starts 2026-10-24 and ends 2026-10-31
+[Introductions and Design] is 100% completed
+[Project structure, UML and Gantt] on {Jacob} starts 2026-10-28 and ends 2026-10-31
+[Project structure, UML and Gantt] is 100% completed
 
-[Introductions and Design] lasts 7 days
+-- Model --
+[Card Implementation] on {Sophie} {Jacob} starts 2026-11-06 and ends 2026-11-08
+[Card Implementation] is 100% completed
+[Model Implementation (Deck, Hand, DiscardPile)] on {Jacob} {Sophie} starts 2026-11-07 and ends 2026-11-19
+[Model Implementation (Deck, Hand, DiscardPile)] is 100% completed
+[Player and Rules Implementation] on {Sophie} {Jacob} starts 2026-11-07 and ends 2026-11-21
+[Player and Rules Implementation] is 100% completed
+[Game Implementation (TurnManager, Round)] on {Jacob} starts 2026-11-19 and ends 2026-11-22
+[Game Implementation (TurnManager, Round)] is 100% completed
+[Model rule fixes, Game facade, JavaDoc] on {Jacob} starts 2026-12-08 and ends 2026-12-08
+[Model rule fixes, Game facade, JavaDoc] is 100% completed
+[Model Testing (JUnit 5)] on {Jacob} starts 2026-12-08 and ends 2026-12-15
+[Model Testing (JUnit 5)] is 100% completed
+[GameListener events and UNO calls] on {Jacob} starts 2026-12-12 and ends 2026-12-15
+[GameListener events and UNO calls] is 100% completed
 
-[Card Implementation] lasts 3 days
-[Card Implementation] starts at [Introductions and Design]'s end
+-- Controller --
+[Controller Implementation] on {Sophie} starts 2026-12-09 and ends 2026-12-15
+[Controller Implementation] is 100% completed
 
-[Card Testing and Doc] lasts 2 days
-[Card Testing and Doc] starts at [Card Implementation]'s end
+-- View --
+[UI Design] on {Sami} starts 2026-11-19 and ends 2026-11-27
+[UI Design] is 100% completed
+[UI Implementation] on {Sami} {Sophie} starts 2026-12-08 and ends 2026-12-15
+[UI Implementation] is 90% completed
+[Card images] on {Jacob} starts 2026-12-15 and ends 2026-12-15
+[Card images] is 100% completed
+[Installer (jpackage)] on {Jacob} starts 2026-12-15 and ends 2026-12-15
+[Installer (jpackage)] is 100% completed
 
-[Player Implementation] lasts 4 days
-[Player Implementation] starts at [Card Testing and Doc]'s end
-
-[Player Testing and Doc] lasts 2 days
-[Player Testing and Doc] starts at [Player Implementation]'s end
-
-[Model Implementation] lasts 3 days
-[Model Implementation] starts at [Player Testing and Doc]'s end
-
-[Model Testing and Doc] lasts 2 days
-[Model Testing and Doc] starts at [Model Implementation]'s end
-
-[Rules Implementation] lasts 3 days
-[Rules Implementation] starts at [Model Testing and Doc]'s end
-
-[Game Implementation] lasts 3 days
-[Game Implementation] starts at [Rules Implementation]'s end
-
-[Game and Rules Testing and Doc] lasts 2 days
-[Game and Rules Testing and Doc] starts at [Game Implementation]'s end
-
-[UI Design] lasts 2 days
-[UI Design] starts at [Game and Rules Testing and Doc]'s end
-
-[UI Implementation] lasts 4 days
-[UI Implementation] starts at [UI Design]'s end
-
-[UI Testing] lasts 2 days
-[UI Testing] starts at [UI Implementation]'s end
-
-[UI Integration] lasts 2 days
-[UI Integration] starts at [UI Testing]'s end
-
-[Bug Fixes and Doc Touchup] lasts 7 days
-[Bug Fixes and Doc Touchup] starts 2026-11-27
+-- Final day --
+[Merge card images into View] on {Jacob} starts 2026-12-15 and ends 2026-12-15
+[UI Testing and Bug Fixes] on {Jacob} {Sophie} {Sami} starts 2026-12-15 and ends 2026-12-15
+[Doc Touchup (JavaDoc, UML, Gantt)] on {Jacob} starts 2026-12-15 and ends 2026-12-15
+[Doc Touchup (JavaDoc, UML, Gantt)] is 100% completed
+[Final submission] happens 2026-12-15
 @endgantt

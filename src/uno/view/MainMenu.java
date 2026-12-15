@@ -14,9 +14,18 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * The start screen: the user picks 1 to 3 computer opponents and presses Start.
+ */
+// Requirement 7.3.0: the start screen.
 public class MainMenu extends Scene {
     View view;
 
+    /**
+     * Builds the start screen.
+     *
+     * @param view the view to tell when Start is pressed
+     */
     MainMenu(View view) {
         this.view = view;
         VBox root = new VBox(30);

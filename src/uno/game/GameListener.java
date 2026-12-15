@@ -73,7 +73,7 @@ public interface GameListener {
 
     /**
      * A player chose to draw a card. Not called for penalty cards (Draw Two, Wild Draw Four, or
-     * being caught not calling UNO); those show up through {@link #onStateChanged()}.
+     * being caught not calling UNO); those are reported through {@link #onCardPenalty}.
      *
      * @param player the player who drew
      * @param card   the card drawn; show its face only if {@code player} is human

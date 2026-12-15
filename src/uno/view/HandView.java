@@ -12,9 +12,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
 
+/**
+ * The cards in one player's hand, laid out in a row (top and bottom seats) or a column
+ * (left and right seats) with the cards overlapping.
+ */
 public class HandView extends Region {
     private final Pane layout;
 
+    /**
+     * Creates a hand that lays its cards out in the given pane.
+     *
+     * @param layout an {@link HBox} for a row of cards or a {@link VBox} for a column
+     */
     HandView(Pane layout) {
         this.layout = layout;
 
@@ -29,23 +38,42 @@ public class HandView extends Region {
         getChildren().add(layout);
     }
 
+    /**
+     * Stretches the card layout to fill this region.
+     */
     @Override
     protected void layoutChildren() {
         layout.resizeRelocate(0, 0, getWidth(), getHeight());
     }
 
+    /**
+     * Adds a card to the end of the hand.
+     *
+     * @param card    the card to add
+     * @param visible {@code true} to show it face up (the human's cards), {@code false} for face down
+     */
     public void addCardToHand(Card card, boolean visible) {
         CardView cardView = new CardView(card);
         if (visible) cardView.showCard();
         layout.getChildren().add(cardView);
     }
 
+    /**
+     * Removes a card from the hand.
+     *
+     * @param card the card to remove
+     * @return the card view that was removed
+     * @throws IllegalArgumentException if the card is not in this hand
+     */
     public CardView removeCardFromHand(Card card) {
         CardView cardView = getCardView(card);
         layout.getChildren().remove(cardView);
         return cardView;
     }
 
+    /**
+     * Removes every card from the hand, e.g. at the start of a new round.
+     */
     public void removeAllCards() {
         layout.getChildren().clear();
     }

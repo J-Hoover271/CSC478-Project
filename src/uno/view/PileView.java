@@ -7,9 +7,17 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
+/**
+ * A pile on the table (draw or discard): a card with a label underneath.
+ */
 public class PileView extends VBox {
     CardView cardView = new CardView();
 
+    /**
+     * Creates a pile showing a blank card above the given label.
+     *
+     * @param name the label shown under the pile
+     */
     PileView(String name) {
         Label label = new Label(name);
         label.getStyleClass().add("regular-label");

@@ -116,6 +116,7 @@ package "uno.model" {
         +isEmpty() : boolean
         +restock(cards : List<Card>) : void
         +size() : int
+        +displayDeck() : String
     }
     class DiscardPile {
         -discardPile : List<Card>
@@ -129,6 +130,7 @@ package "uno.model" {
         +getActiveColor() : CardColor
         +setActiveColor(color : CardColor) : void
         +refillDeck() : List<Card>
+        +displayDiscardPile() : String
     }
     class Hand {
         -hand : List<Card>
@@ -205,8 +207,10 @@ package "uno.game" {
         +onRoundOver(winner : Player, pointsWon : int) : void
         +onGameOver(winner : Player) : void
         +onCardDealt(player : Player, card : Card) : void
+        +onTopCardFlipped(card : Card) : void
         +onCardDrawn(player : Player, card : Card) : void
         +onCardPlayed(player : Player, card : Card) : void
+        +onCardPenalty(player : Player, card : Card) : void
         +onAwaitingColor(player : Player) : void
         +onColorChosen(player : Player, color : CardColor) : void
         +onAwaitingPlayOrPass(player : Player, drawn : Card) : void
@@ -218,8 +222,8 @@ package "uno.game" {
     interface RoundEvent <<sealed>> {
     }
     note right of RoundEvent
-        records: Dealt, Drawn, Played,
-        UnoCalled, UnoCaught, TurnChanged,
+        records: Dealt, Flipped, Drawn, Played,
+        Penalty, UnoCalled, UnoCaught, TurnChanged,
         AwaitingColor, AwaitingPlayOrPass,
         ColorChosen
     end note
@@ -343,7 +347,7 @@ package "uno.controller" {
     interface ControllerListener {
         +addListener(viewListener : ViewListener) : void
         +showMainMenu() : void
-        +showNewGameState() : void
+        +showNewGameState(players : List<Player>) : void
         +showNewRoundState() : void
         +showRoundOver(winner : Player, pointsWon : int) : void
         +hideRoundOver() : void
@@ -351,12 +355,13 @@ package "uno.controller" {
         +hideGameOver() : void
         +handToDiscard(player : Player, card : Card) : void
         +addCardToHand(player : Player, card : Card) : void
+        +showCardPlayed(player : Player, card : Card) : void
         +updateTurn(current : Player) : void
         +updateScore(player : Player, newScore : int) : void
         +showColorPrompt() : void
         +hideColorPrompt() : void
-        +showChosenColor() : void
-        +showPassPrompt() : void
+        +showChosenColor(cardColor : CardColor) : void
+        +showPassPrompt(drawn : Card) : void
         +hidePassPrompt() : void
         +showUnoCalled(player : Player) : void
         +showUnoCaught(caught : Player, catcher : Player) : void
@@ -367,7 +372,8 @@ package "uno.controller" {
         -game : Game
         -view : ControllerListener
 
-        ~Controller()
+        +Controller()
+        +getView() : View
         -destructGame() : void
         -quitToMainMenu() : void
         .. GameListener ..
@@ -375,8 +381,10 @@ package "uno.controller" {
         +onRoundOver(winner : Player, pointsWon : int) : void
         +onGameOver(winner : Player) : void
         +onCardDealt(player : Player, card : Card) : void
+        +onTopCardFlipped(card : Card) : void
         +onCardDrawn(player : Player, card : Card) : void
         +onCardPlayed(player : Player, card : Card) : void
+        +onCardPenalty(player : Player, card : Card) : void
         +onAwaitingColor(player : Player) : void
         +onColorChosen(player : Player, color : CardColor) : void
         +onAwaitingPlayOrPass(player : Player, drawn : Card) : void
@@ -384,7 +392,7 @@ package "uno.controller" {
         +onUnoCaught(caught : Player, catcher : Player) : void
         +onTurnChanged(current : Player) : void
         .. ViewListener ..
-        +onNewGameClick(players : ArrayList<Player>) : void
+        +onNewGameClick(players : List<Player>) : void
         +onQuitFromGame() : void
         +onQuitFromNextRoundMenu() : void
         +onQuitFromGameOverMenu() : void
@@ -402,11 +410,165 @@ package "uno.controller" {
         Controller --> ControllerListener : updates
 }
 
+package "uno.view" {
+    interface ViewListener {
+        +onNewGameClick(players : List<Player>) : void
+        +onQuitFromGame() : void
+        +onQuitFromNextRoundMenu() : void
+        +onQuitFromGameOverMenu() : void
+        +onNextRoundClick() : void
+        +onResetGameClick() : void
+        +onClickCard(card : Card) : void
+        +onClickDrawPile() : void
+        +onClickPass() : void
+        +onClickChooseColor(color : CardColor) : void
+        +onUnoClick() : void
+    }
+
+    class View {
+        - {static} DEBUG : boolean = true
+        -primaryStage : Stage
+        -mainMenu : MainMenu
+        -cardTable : CardTable
+        -controller : ViewListener
+        -colorPrompt : Alert
+        -gameOverAlert : Alert
+        -roundOverAlert : Alert
+        -passPromptAlert : Alert
+
+        +View()
+        +start(primaryStage : Stage) : void
+        +addListener(viewListener : ViewListener) : void
+        +removeListener(viewListener : ViewListener) : void
+        +getController() : ViewListener
+        +buildUnoLabel() : Label
+        .. ControllerListener ..
+        (all ControllerListener methods)
+    }
+
+    class MainMenu <<Scene>> {
+        ~view : View
+        ~MainMenu(view : View)
+    }
+
+    class CardTable <<Scene>> {
+        -view : View
+        ~discardView : DiscardView
+        -playerViews : List<PlayerView>
+        -currentPlayerView : PlayerView
+
+        +CardTable(view : View, players : List<Player>)
+        +setCurrentPlayer(current : Player) : void
+        +newRound() : void
+        +getPlayerView(player : Player) : PlayerView
+        +getDiscardView() : DiscardView
+    }
+
+    class PlayerView <<Pane>> {
+        -player : Player
+        -position : PlayerPosition
+        -handView : HandView
+
+        ~PlayerView(player : Player, position : PlayerPosition)
+        +updateScore(score : int) : void
+        +getHandView() : HandView
+        +getPlayer() : Player
+        +getPosition() : PlayerPosition
+        +setCurrent(current : boolean) : void
+    }
+
+    class HandView <<Region>> {
+        -layout : Pane
+
+        ~HandView(layout : Pane)
+        +addCardToHand(card : Card, visible : boolean) : void
+        +removeCardFromHand(card : Card) : CardView
+        +removeAllCards() : void
+        +getCardViews() : List<CardView>
+    }
+
+    class CardView <<StackPane>> {
+        ~card : Card
+        ~rectangle : Rectangle
+        ~text : Text
+
+        ~CardView(card : Card)
+        ~CardView()
+        +setColor(cardColor : CardColor) : void
+        +showCard() : void
+        +hideCard() : void
+        +getCard() : Card
+        +isFaceUp() : boolean
+    }
+
+    class PileView <<VBox>> {
+        ~cardView : CardView
+
+        ~PileView(name : String)
+        +getTopCardView() : CardView
+    }
+
+    class DeckView {
+        ~DeckView()
+    }
+
+    class DiscardView {
+        ~DiscardView()
+        +setTopCard(newCardView : CardView) : void
+    }
+
+    enum PlayerPosition {
+        BOTTOM
+        LEFT
+        TOP
+        RIGHT
+
+        + {static} PLAYER_POSITIONS : List<PlayerPosition>
+        +getLabel() : String
+    }
+
+    class ViewEvent {
+        + {static} DECK_CLICKED : EventType<Event>
+        + {static} CARD_CLICKED : EventType<CardClickedEvent>
+    }
+
+    class CardClickedEvent <<Event>> {
+        -card : Card
+
+        +CardClickedEvent(card : Card)
+        +getCard() : Card
+    }
+
+        View ..|> ControllerListener
+        Controller ..|> ViewListener
+        View --> ViewListener : notifies
+        View *-- MainMenu
+        View *-- CardTable
+        CardTable *-- "4" PlayerView
+        CardTable *-- DeckView
+        CardTable *-- DiscardView
+        PlayerView *-- HandView
+        PlayerView --> PlayerPosition
+        HandView *-- CardView
+        PileView <|-- DeckView
+        PileView <|-- DiscardView
+        PileView *-- CardView
+        CardView ..> CardClickedEvent : fires
+        DeckView ..> ViewEvent : fires DECK_CLICKED
+        CardClickedEvent --> ViewEvent
+}
+
 package "uno.app" {
+    class App <<Application>> {
+        +App()
+        {static} +main(args : String[]) : void
+        +start(primaryStage : Stage) : void
+    }
     class main {
         {static} +main(args : String[]) : void
     }
 
+        App --> Controller : creates
         main --> Game
 }
 @enduml
