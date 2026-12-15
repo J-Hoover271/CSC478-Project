@@ -30,6 +30,19 @@ public class CardView extends StackPane {
         });
     }
 
+    CardView() {
+        super();
+        this.card = null;
+        text = null;
+
+        rectangle = new Rectangle(50, 80);
+        rectangle.setStroke(Color.BLACK);
+        rectangle.setStrokeWidth(4);
+        rectangle.setFill(Color.WHITE);
+
+        this.getChildren().addAll(rectangle);
+    }
+
     private void colorRectangle(CardColor cardColor) {
         switch (cardColor) {
             case NONE -> rectangle.setFill(Color.WHITE);

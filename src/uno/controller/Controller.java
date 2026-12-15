@@ -109,6 +109,7 @@ public class Controller implements GameListener, ViewListener {
         game = new Game(players);
         game.addListener(this);
         game.start();
+        view.handToDiscard(null, game.getCurrentRound().getTopCard());
     }
 
     public void onQuitFromGame() {

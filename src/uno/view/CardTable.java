@@ -27,6 +27,7 @@ public class CardTable extends Scene {
     PlayerView right;
     PlayerView user;
     PlayerView left;
+    DiscardView discardView;
 
     private List<PlayerView> playerViews;
     private PlayerView currentPlayerView;
@@ -53,7 +54,8 @@ public class CardTable extends Scene {
         this.view = view;
         this.playerViewsFromPlayers(players);
 
-        HBox cardPiles = new HBox(70, new DeckView(), new DiscardView());
+        discardView = new DiscardView();
+        HBox cardPiles = new HBox(70, new DeckView(), discardView);
         cardPiles.setAlignment(Pos.CENTER);
 
         BorderPane gameArea = new BorderPane(cardPiles, top, right, user, left);
@@ -99,6 +101,9 @@ public class CardTable extends Scene {
         throw new IllegalArgumentException("getPlayerView(Player) must be passed player in playerViews");
     }
 
+    public DiscardView getDiscardView() {
+        return discardView;
+    }
 
     private Button buildQuitButton() {
         Button quitButton = new Button("Quit");

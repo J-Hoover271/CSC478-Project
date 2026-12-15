@@ -122,7 +122,13 @@ public class View implements ControllerListener {
 
     @Override
     public void handToDiscard(Player player, Card card) {
-
+        CardView cardView;
+        if (player != null) {
+            cardView = cardTable.getPlayerView(player).getHandView().removeCardFromHand(card);
+        } else {
+            cardView = new CardView(card);
+        }
+        cardTable.getDiscardView().setTopCard(cardView);
     }
 
     @Override

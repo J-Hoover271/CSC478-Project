@@ -1,14 +1,15 @@
 package uno.view;
 
 public class DiscardView extends PileView {
-    CardView topCard;
+
 
     DiscardView() {
         super("Discard Pile");
     }
 
-    public void setTopCard(CardView cardView) {
-        cardView.showCard();
-        topCard = cardView;
+    public void setTopCard(CardView newCardView) {
+        newCardView.showCard();
+        this.getChildren().removeFirst();
+        this.getChildren().add(0, newCardView);
     }
 }

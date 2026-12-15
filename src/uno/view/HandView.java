@@ -36,8 +36,10 @@ public class HandView extends Region {
         layout.getChildren().add(cardView);
     }
 
-    public void removeCardFromHand(Card card) {
-        layout.getChildren().remove(getCardView(card));
+    public CardView removeCardFromHand(Card card) {
+        CardView cardView = getCardView(card);
+        layout.getChildren().remove(cardView);
+        return cardView;
     }
 
     private CardView getCardView(Card card) {
