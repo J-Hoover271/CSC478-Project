@@ -16,9 +16,8 @@ import java.util.List;
  * All calls are made on the thread that performed the action.
  */
 public interface ViewListener {
-    void onNewGameClick(List<Player> players);
     // Requirement 1.1.0: start a game with the chosen number of computer opponents.
-    void onNewGameClick(ArrayList<Player> players);
+    void onNewGameClick(List<Player> players);
 
     // Requirement 7.3.0: Quit buttons return to the start screen.
     void onQuitFromGame();
