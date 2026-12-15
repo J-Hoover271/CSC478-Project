@@ -60,6 +60,10 @@ public class Controller implements GameListener, ViewListener {
         view.addCardToHand(player, card);
     }
 
+    public void onTopCardFlipped(Card card) {
+        view.showTopCard(card);
+    }
+
     public void onCardDrawn(Player player, Card card) {
         view.addCardToHand(player, card);
     }

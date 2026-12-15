@@ -13,6 +13,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import uno.model.DiscardPile;
 import uno.player.AIPlayer;
 import uno.player.Player;
 import uno.view.PlayerView;
@@ -30,6 +31,7 @@ public class CardTable extends Scene {
 
     private List<PlayerView> playerViews;
     private PlayerView currentPlayerView;
+    private DiscardView discardView;
 
     private static final String GAME_RULES = """
         1. 108-card deck, 2 - 4 players, 10 cards dealt per hand.
@@ -52,8 +54,9 @@ public class CardTable extends Scene {
 
         this.view = view;
         this.playerViewsFromPlayers(players);
+        discardView = new DiscardView();
 
-        HBox cardPiles = new HBox(70, new DeckView(), new DiscardView());
+        HBox cardPiles = new HBox(70, new DeckView(), discardView);
         cardPiles.setAlignment(Pos.CENTER);
 
 
@@ -87,6 +90,10 @@ public class CardTable extends Scene {
         right = new PlayerView(players.size() > 3 ? players.get(3) : null, PlayerPosition.RIGHT);
 
         playerViews = Arrays.asList(user, left, top, right);
+    }
+
+    public DiscardView getDiscardView() {
+        return discardView;
     }
 
     public void setCurrentPlayer(Player current) {

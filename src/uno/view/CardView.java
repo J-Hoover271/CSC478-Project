@@ -1,5 +1,6 @@
 package uno.view;
 
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
@@ -10,44 +11,29 @@ import uno.cards.CardValue;
 
 public class CardView extends StackPane {
     Card card;
-    Rectangle rectangle;
-    Text text;
+    private final ImageView imageView;
 
     CardView(Card card) {
         super();
         this.card = card;
+        imageView = new ImageView(CardImages.getBack());
+        imageView.setFitWidth(50);
+        imageView.setPreserveRatio(true);
+        imageView.setSmooth(true);
 
-        rectangle = new Rectangle(50, 80);
-        rectangle.setStroke(Color.BLACK);
-        rectangle.setStrokeWidth(4);
-        rectangle.setFill(Color.WHITE);
-
-        text = new Text(card.getValue().getLabel());
-
-        this.getChildren().addAll(rectangle);
+        this.getChildren().add(imageView);
         this.setOnMouseClicked(e -> {
             fireEvent(new CardClickedEvent(card));
         });
     }
 
-    private void colorRectangle(CardColor cardColor) {
-        switch (cardColor) {
-            case NONE -> rectangle.setFill(Color.WHITE);
-            case RED -> rectangle.setFill(Color.RED);
-            case BLUE -> rectangle.setFill(Color.BLUE);
-            case GREEN -> rectangle.setFill(Color.GREEN);
-            case YELLOW -> rectangle.setFill(Color.YELLOW);
-        }
-    }
 
     public void showCard() {
-        colorRectangle(card.getColor());
-        this.getChildren().add(text);
+        imageView.setImage(CardImages.getFront(card));
     }
 
     public void hideCard() {
-        colorRectangle(CardColor.NONE);
-        this.getChildren().remove(text);
+        imageView.setImage(CardImages.getBack());
     }
 
     public Card getCard() {

@@ -61,4 +61,6 @@ public interface ControllerListener {
     void showUnoCaught(Player caught, Player catcher);
 
     void showError(String message);
+
+    void showTopCard(Card card);
 }

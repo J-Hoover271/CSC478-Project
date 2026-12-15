@@ -41,7 +41,7 @@ public class HandView extends Region {
     }
 
     private CardView getCardView(Card card) {
-        for (Node node : this.getChildren()) {
+        for (Node node : layout.getChildren()) {
             CardView cardView = (CardView) node;
             if (cardView.getCard() == card) {
                 return cardView;

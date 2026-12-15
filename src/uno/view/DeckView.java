@@ -4,7 +4,7 @@ import javafx.event.Event;
 
 public class DeckView extends PileView {
     DeckView() {
-        super("Draw Pile");
+        super("Draw Pile", CardImages.getBack());
 
         this.setOnMouseClicked(e -> {
             // we don't want to send this event if it isn't
