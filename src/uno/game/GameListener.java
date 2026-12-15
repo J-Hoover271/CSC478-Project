@@ -13,8 +13,8 @@ import uno.player.Player;
  * <p>
  * <b>Order.</b> After each action that succeeds, {@link Game} calls:
  * <ol>
- *   <li>the specific events, in the order they happened ({@link #onCardDealt}, {@link #onCardDrawn},
- *       {@link #onCardPlayed}, {@link #onAwaitingColor}, {@link #onColorChosen}, {@link #onAwaitingPlayOrPass},
+ *   <li>the specific events, in the order they happened ({@link #onCardDealt}, {@link #onTopCardFlipped},
+ *       {@link #onCardDrawn}, {@link #onCardPlayed}, {@link #onCardPenalty}, {@link #onAwaitingColor}, {@link #onColorChosen}, {@link #onAwaitingPlayOrPass},
  *       {@link #onUnoCalled}, {@link #onUnoCaught}, {@link #onTurnChanged});</li>
  *   <li>{@link #onStateChanged()} once;</li>
  *   <li>{@link #onRoundOver} and then {@link #onGameOver}, if the action ended the round or game.</li>

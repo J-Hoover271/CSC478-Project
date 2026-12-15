@@ -13,7 +13,8 @@ import java.util.List;
 
 /**
  * Console smoke test for the model: plays one round between a "human" (played automatically here)
- * and two AI players, printing each turn. The JavaFX user interface will replace this class.
+ * and two AI players, printing each turn. The game itself starts from {@link App}; this class is
+ * kept as a console test of the model and does not need JavaFX.
  */
 public class main {
     private main() {
