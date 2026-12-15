@@ -1,0 +1,55 @@
+package uno.view;
+
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
+import uno.cards.Card;
+import uno.cards.CardColor;
+import uno.cards.CardValue;
+
+public class CardView extends StackPane {
+    Card card;
+    Rectangle rectangle;
+    Text text;
+
+    CardView(Card card) {
+        super();
+        this.card = card;
+
+        rectangle = new Rectangle(50, 80);
+        rectangle.setStroke(Color.BLACK);
+        rectangle.setStrokeWidth(4);
+
+        text = new Text(card.getValue().getLabel());
+
+        this.getChildren().addAll(rectangle);
+        this.setOnMouseClicked(e -> {
+            fireCardClick(card);
+        });
+    }
+
+    private void colorRectangle(CardColor cardColor) {
+        switch (cardColor) {
+            case NONE -> rectangle.setFill(Color.WHITE);
+            case RED -> rectangle.setFill(Color.RED);
+            case BLUE -> rectangle.setFill(Color.BLUE);
+            case GREEN -> rectangle.setFill(Color.GREEN);
+            case YELLOW -> rectangle.setFill(Color.YELLOW);
+        }
+    }
+
+    private void showCard() {
+        colorRectangle(card.getColor());
+        this.getChildren().add(text);
+    }
+
+    private void hideCard() {
+        colorRectangle(CardColor.NONE);
+        this.getChildren().remove(text);
+    }
+
+    public Card getCard() {
+        return card;
+    }
+}

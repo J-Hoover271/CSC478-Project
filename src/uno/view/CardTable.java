@@ -96,7 +96,7 @@ public class CardTable extends Scene {
             Player AI = new AIPlayer("Opponent" + i);
             players.add(AI);
         }
-        controller.onNewGameClick(players);
+        view.getController().onNewGameClick(players);
     }
 
 
@@ -159,7 +159,7 @@ public class CardTable extends Scene {
             pile.setOnMouseClicked(e -> {
                 // we don't want to send this event if it isn't
                 // the player's turn
-                if (view.getCurrentPlayer().isHuman()) {
+                if (currentPlayer.isHuman()) {
                     view.getController().onClickDrawPile();
                 }
             });
