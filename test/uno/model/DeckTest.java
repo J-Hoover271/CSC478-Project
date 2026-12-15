@@ -1,5 +1,6 @@
 package uno.model;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import uno.cards.*;
 
@@ -23,11 +24,13 @@ class DeckTest {
     }
 
     @Test
+    @DisplayName("WB-01: standardDeckHas108Cards")
     void standardDeckHas108Cards() {
         assertEquals(108, new Deck().size());
     }
 
     @Test
+    @DisplayName("WB-01: standardDeckHasTheRightCardsPerColor")
     void standardDeckHasTheRightCardsPerColor() {
         List<Card> cards = drawAll(new Deck());
         for (CardColor color : CardColor.COLORS) {
@@ -42,6 +45,7 @@ class DeckTest {
     }
 
     @Test
+    @DisplayName("WB-01: standardDeckHasFourOfEachWild")
     void standardDeckHasFourOfEachWild() {
         List<Card> cards = drawAll(new Deck());
         assertEquals(4, count(cards, CardColor.NONE, CardValue.WILD));
@@ -73,6 +77,7 @@ class DeckTest {
     }
 
     @Test
+    @DisplayName("WB-02: drawingFromAnEmptyDeckThrows")
     void drawingFromAnEmptyDeckThrows() {
         Deck deck = new Deck(List.of());
         assertTrue(deck.isEmpty());

@@ -1,5 +1,6 @@
 package uno.model;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import uno.cards.*;
 
@@ -25,6 +26,7 @@ class DiscardPileTest {
     }
 
     @Test
+    @DisplayName("WB-03: neverStartsWithAWildCard")
     void neverStartsWithAWildCard() {
         Card wild = new WildCard();
         Deck deck = new Deck(List.of(red5, wild));
@@ -66,6 +68,7 @@ class DiscardPileTest {
     }
 
     @Test
+    @DisplayName("WB-04: refillDeckReturnsEverythingButTheTopCard")
     void refillDeckReturnsEverythingButTheTopCard() {
         DiscardPile pile = new DiscardPile(new Deck(List.of(red5)));
         pile.place(blue7);

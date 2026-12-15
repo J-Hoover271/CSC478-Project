@@ -1,5 +1,6 @@
 package uno.game;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -37,6 +38,7 @@ class GameTest {
     // ---- Construction ----
 
     @Test
+    @DisplayName("WB-14: needsTwoToFourPlayers")
     void needsTwoToFourPlayers() {
         assertThrows(IllegalArgumentException.class, () -> new Game(aiPlayers(1)));
         assertThrows(IllegalArgumentException.class, () -> new Game(aiPlayers(5)));

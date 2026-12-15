@@ -1,5 +1,6 @@
 package uno.game;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import uno.player.Player;
 
@@ -65,6 +66,7 @@ class TurnManagerTest {
     }
 
     @Test
+    @DisplayName("WB-13: reverseWithTwoPlayersActsAsASkip")
     void reverseWithTwoPlayersActsAsASkip() {
         List<Player> two = RoundFixture.players(2);
         TurnManager turns = new TurnManager(two);
@@ -89,6 +91,7 @@ class TurnManagerTest {
     }
 
     @Test
+    @DisplayName("WB-12: nextSeatWrapsInBothDirections")
     void nextSeatWrapsInBothDirections() {
         TurnManager turns = new TurnManager(four);
         assertEquals(1, turns.nextSeat(3, 2));

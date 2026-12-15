@@ -1,5 +1,6 @@
 package uno.player;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import uno.cards.*;
 
@@ -26,11 +27,13 @@ class AIPlayerTest {
     }
 
     @Test
+    @DisplayName("WB-26: prefersActionCards")
     void prefersActionCards() {
         assertSame(blueSkip, ai.chooseCard(List.of(wild, red5, blueSkip)));
     }
 
     @Test
+    @DisplayName("WB-26: prefersNumberCardsOverWilds")
     void prefersNumberCardsOverWilds() {
         assertSame(red5, ai.chooseCard(List.of(wildDrawFour, red5)));
     }
@@ -46,11 +49,13 @@ class AIPlayerTest {
     }
 
     @Test
+    @DisplayName("WB-26: returnsNullWhenNothingIsPlayable")
     void returnsNullWhenNothingIsPlayable() {
         assertNull(ai.chooseCard(List.of()));
     }
 
     @Test
+    @DisplayName("WB-25: choosesTheMostCommonColor")
     void choosesTheMostCommonColor() {
         give(new NumberCard(CardColor.BLUE, CardValue.ONE), new SkipCard(CardColor.BLUE),
                 new NumberCard(CardColor.GREEN, CardValue.TWO), wild, wildDrawFour);
@@ -72,6 +77,7 @@ class AIPlayerTest {
     }
 
     @Test
+    @DisplayName("WB-25: aTieGoesToTheColorListedFirst")
     void aTieGoesToTheColorListedFirst() {
         give(new NumberCard(CardColor.GREEN, CardValue.ONE), new NumberCard(CardColor.YELLOW, CardValue.ONE));
         assertEquals(CardColor.YELLOW, ai.chooseWildColor());
