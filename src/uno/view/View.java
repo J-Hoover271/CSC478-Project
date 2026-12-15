@@ -204,17 +204,15 @@ public class View implements ControllerListener {
         Button quitButton = (Button) roundOverAlert.getDialogPane().lookupButton(quit);
         Button nextRoundButton = (Button) roundOverAlert.getDialogPane().lookupButton(nextRound);
 
-        quitButton.addEventFilter(ActionEvent.ACTION, e -> {
-            e.consume();
+        quitButton.addEventHandler(ActionEvent.ACTION, e -> {
             controller.onQuitFromNextRoundMenu();
         });
 
-        nextRoundButton.addEventFilter(ActionEvent.ACTION, e -> {
-            e.consume();
+        nextRoundButton.addEventHandler(ActionEvent.ACTION, e -> {
             controller.onNextRoundClick();
         });
 
-        roundOverAlert.show();
+        roundOverAlert.showAndWait();
     }
 
     @Override
