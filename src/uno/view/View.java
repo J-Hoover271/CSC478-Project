@@ -3,6 +3,7 @@ package uno.view;
 import javafx.event.Event;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -15,10 +16,12 @@ import uno.cards.CardValue;
 import uno.controller.ControllerListener;
 import uno.player.AIPlayer;
 import uno.player.Player;
-
+import javafx.scene.control.Button;
 import javax.swing.*;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class View implements ControllerListener {
     /** Set to false to stop printing the table to the console while the game runs. */
@@ -28,6 +31,10 @@ public class View implements ControllerListener {
     private MainMenu mainMenu = new MainMenu(this);
     private CardTable cardTable;
     private ViewListener controller;
+
+    private ButtonType quit;
+    private ButtonType newGame;
+    private Alert gameOver;
 
     /**
      * Registers a listener to be told about changes.
@@ -144,14 +151,25 @@ public class View implements ControllerListener {
 
     @Override
     public void showGameOver(Player winner) {
-        Alert gameOver = new Alert(Alert.AlertType.INFORMATION);
+        gameOver = new Alert(Alert.AlertType.INFORMATION);
         gameOver.setTitle("Game Over");
         gameOver.setContentText(winner.getName() + " won the game!");
-        gameOver.showAndWait();
+
+
+        quit = new ButtonType("Quit");
+        newGame = new ButtonType("New Game");
+
+        gameOver.getButtonTypes().setAll(quit, newGame);
+
+        Button quitButton = (Button) gameOver.getDialogPane().lookupButton(quit);
+        Button gameButton = (Button) gameOver.getDialogPane().lookupButton(newGame);
+
+
     }
 
     @Override
     public void hideGameOver() {
+        gameOver.close();
 
     }
 
@@ -186,6 +204,7 @@ public class View implements ControllerListener {
     @Override
     public void showPassPrompt() {
 
+
     }
 
     public void addCardToHand(Player player, Card card) {
@@ -200,6 +219,11 @@ public class View implements ControllerListener {
 
     @Override
     public void hidePassPrompt() {
+
+        Alert pass = new Alert(Alert.AlertType.INFORMATION);
+        pass.setTitle("Play or Pass");
+        pass.setContentText("You may play a valid card or pass your turn.");
+        pass.showAndWait();
 
     }
 
