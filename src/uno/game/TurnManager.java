@@ -39,6 +39,7 @@ public class TurnManager {
      * @param players the players in seating order; at least two
      * @throws IllegalArgumentException if there are fewer than two players
      */
+    // Requirement 1.5.0: the first seat takes the first turn, so the human must be seated first.
     public TurnManager(List<Player> players) {
         this(players, 0);
     }
@@ -75,6 +76,7 @@ public class TurnManager {
      * Reverses the direction of play. With exactly two players, a reverse also skips the other
      * player, so the same player goes again (official UNO rule).
      */
+    // Requirement 3.2.0: Reverse changes the direction of play, and acts as a Skip with two players.
     public void reverse() {
         direction = (direction == Direction.CLOCKWISE) ? Direction.COUNTER_CLOCKWISE : Direction.CLOCKWISE;
         if (players.size() == 2) {
@@ -93,6 +95,7 @@ public class TurnManager {
      * Ends the current turn: moves to the next player in the current direction, past any players
      * being skipped, and clears the pending skips.
      */
+    // Requirements 3.1.0, 3.3.0, 3.5.0: skipped players lose their turn here.
     public void endTurn() {
         currentIndex = nextSeat(currentIndex, 1 + skips);
         skips = 0;

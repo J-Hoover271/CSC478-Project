@@ -36,6 +36,7 @@ import java.util.List;
  * <p>
  * Typical use: create the game, call {@link #addListener}, then call {@link #start()}.
  */
+// Requirement 8.4.0: the game logic lives in the model; the UI only calls this facade and listens through GameListener.
 public class Game {
     private final List<Player> players;
     private final ScoreBoard scoreBoard;
@@ -63,6 +64,7 @@ public class Game {
      * @param moveValidator the rules used to decide which cards are legal
      * @throws IllegalArgumentException if there are fewer than 2 or more than 4 players
      */
+    // Requirement 1.1.0: 1 to 3 computer opponents, so 2 to 4 players in all.
     public Game(List<Player> players, ScoreBoard scoreBoard, MoveValidator moveValidator) {
         if (players.size() < 2 || players.size() > 4) {
             throw new IllegalArgumentException("2-4 players required.");
@@ -118,6 +120,7 @@ public class Game {
     /**
      * Sets every score back to zero and starts a fresh round ("Play again").
      */
+    // Requirement 7.4.0: "Play again" resets the scores and starts a new game.
     public void newGame() {
         scoreBoard.resetScores();
         start();
@@ -210,6 +213,11 @@ public class Game {
      *
      * @throws IllegalStateException if no round has started, the round is over, or the current player is human
      */
+    // Requirement 6.3.0: a computer player takes its whole turn without input from the user.
+    // Requirement 4.4.0: a computer catches a player who hasn't called UNO when its turn starts.
+    // Requirement 6.1.0: the computer only chooses from the legal cards, and draws if it has none.
+    // Requirement 4.3.0: the computer sometimes forgets to call UNO.
+    // Requirement 6.2.0: after a Wild, the computer chooses the color it holds most.
     public void takeAITurn() {
         requireRound();
         Player player = currentRound.getCurrentPlayer();
@@ -326,6 +334,9 @@ public class Game {
     }
 
     // Order: redraw the final position, record the score, announce the round, then the game if won.
+    // Requirement 5.2.0: the round winner scores the cards left in the other hands.
+    // Requirement 7.5.0: listeners are told the round's result so the scores can be shown.
+    // Requirement 5.3.0: the game ends when a player reaches 500 points.
     private void endRound() {
         fireStateChanged();
         Player winner = currentRound.getWinner();
@@ -360,6 +371,7 @@ public class Game {
                     case RoundEvent.AwaitingColor e -> listener.onAwaitingColor(e.player());
                     case RoundEvent.AwaitingPlayOrPass e -> listener.onAwaitingPlayOrPass(e.player(), e.drawn());
                     case RoundEvent.ColorChosen e -> listener.onColorChosen(e.player(), e.color());
+                    case RoundEvent.Flipped e -> listener.onTopCardFlipped(e.card());
                 }
             }
         }

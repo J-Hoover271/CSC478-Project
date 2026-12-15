@@ -12,6 +12,7 @@ public enum CardPoints {
     /** The only instance. */
     INSTANCE;
 
+    // Requirement 5.2.0: numbers at face value, action cards 20, Wilds 50.
     private final Map<CardValue, Integer> pointValues = Map.ofEntries(
             Map.entry(CardValue.ZERO, 0),
             Map.entry(CardValue.ONE, 1),

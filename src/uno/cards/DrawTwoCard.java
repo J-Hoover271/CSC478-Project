@@ -19,6 +19,7 @@ public class DrawTwoCard extends Card {
      *
      * @param ctx the round to apply the effect to
      */
+    // Requirement 3.3.0: Draw Two makes the next player draw 2 cards and lose a turn.
     @Override
     public void play(CardEffectContext ctx) {
         ctx.nextPlayerDraws(2);

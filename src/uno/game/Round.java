@@ -25,9 +25,11 @@ import java.util.List;
  */
 public class Round implements CardEffectContext {
     /** The number of cards dealt to each player at the start of a round. */
+    // Requirement 1.3.0: each player is dealt 10 cards at the start of each round.
     public static final int HAND_SIZE = 10;
 
     /** The number of cards a player draws when caught not calling UNO. */
+    // Requirement 4.2.0: a player caught before calling UNO draws 2 cards.
     public static final int UNO_PENALTY = 2;
 
     // Must be initialized here, not in the constructor body: deal() queues events from the constructor.
@@ -67,6 +69,8 @@ public class Round implements CardEffectContext {
      * @param deck      the deck to deal from
      * @throws IllegalArgumentException if there are fewer than two players
      */
+    // Requirement 1.5.0: the first player in seating order takes the first turn.
+    // Requirement 1.4.0: the first discard is turned over but never resolved, so a flipped action card has no effect.
     Round(List<Player> players, MoveValidator validator, Deck deck) {
         this.players = List.copyOf(players);
         this.moveValidator = validator;
@@ -75,9 +79,11 @@ public class Round implements CardEffectContext {
         deal();
         this.discardPile = new DiscardPile(deck);
         this.phase = RoundPhase.AWAITING_PLAY;
+        pendingEvents.add(new RoundEvent.Flipped(discardPile.getTopCard()));
         pendingEvents.add(new RoundEvent.TurnChanged(getCurrentPlayer()));
     }
 
+    // Requirement 1.2.0: each round uses a shuffled 108-card deck.
     private static Deck shuffledStandardDeck() {
         Deck deck = new Deck();
         deck.shuffle();
@@ -176,6 +182,7 @@ public class Round implements CardEffectContext {
      * @param card the card to check
      * @return {@code true} if {@link #playCard(Card)} would accept this card
      */
+    // Requirement 2.3.1: after drawing a playable card, no other card may be played that turn.
     public boolean isPlayable(Card card) {
         if (phase == RoundPhase.DRAWN_CARD) {
             return card == drawnCard;
@@ -221,6 +228,10 @@ public class Round implements CardEffectContext {
      * @throws IllegalArgumentException if the card is not in the current player's hand, or if the card isn't legal,
      *                                  or in {@code DRAWN_CARD} it isn't the drawn card. The round is not changed.
      */
+    // Requirement 2.2.0: an illegal play is rejected with a message before anything changes.
+    // Requirement 2.3.1: after a draw, only the drawn card may be played.
+    // Requirements 3.4.0, 3.5.0: after a Wild the player chooses the active color (see chooseColor).
+    // Requirement 4.1.0: a play closes any open UNO window, and a player left with one card may then call UNO (or be caught).
     public void playCard(Card card) {
         if (phase == RoundPhase.DRAWN_CARD) {
             if (card != drawnCard) {
@@ -269,6 +280,10 @@ public class Round implements CardEffectContext {
      *
      * @throws IllegalStateException if the phase is not {@code AWAITING_PLAY}
      */
+    // Requirement 2.3.0: a player may draw one card instead of playing.
+    // Requirement 2.3.1: a playable drawn card may be played or kept.
+    // Requirement 2.3.2: an unplayable drawn card ends the turn.
+    // Requirement 4.1.0: a draw closes any open UNO window.
     public void drawCard() {
         requiredPhase(RoundPhase.AWAITING_PLAY);
         unoAtRisk = null; // a new draw closes any open UNO window
@@ -296,6 +311,7 @@ public class Round implements CardEffectContext {
      *
      * @throws IllegalStateException if the phase is not {@code DRAWN_CARD}
      */
+    // Requirement 2.3.1: the player keeps the playable card they drew.
     public void pass() {
         requiredPhase(RoundPhase.DRAWN_CARD);
         drawnCard = null;
@@ -310,6 +326,7 @@ public class Round implements CardEffectContext {
      * @throws IllegalStateException    if the phase is not {@code CHOOSING_COLOR}
      * @throws IllegalArgumentException if {@code color} is {@code null} or {@link CardColor#NONE}
      */
+    // Requirements 3.4.0, 3.5.0: the player who played a Wild chooses the active color.
     public void chooseColor(CardColor color) {
         requiredPhase(RoundPhase.CHOOSING_COLOR);
         if (color == null || color == CardColor.NONE) {
@@ -355,6 +372,7 @@ public class Round implements CardEffectContext {
      * @param player the player calling UNO
      * @throws IllegalStateException if the round is over or {@code player} is not at risk
      */
+    // Requirement 4.1.0: a player left with one card may call UNO until the next card is played or drawn.
     public void callUno(Player player) {
         if (phase == RoundPhase.ROUND_OVER || !canCallUno(player)) {
             throw new IllegalStateException("Nothing to call UNO for.");
@@ -371,6 +389,7 @@ public class Round implements CardEffectContext {
      * @throws IllegalStateException if the round is over, nobody is at risk, or {@code catcher} is
      *                               the player at risk
      */
+    // Requirement 4.2.0: a player caught before calling UNO draws 2 cards.
     public void catchUno(Player catcher) {
         if (phase == RoundPhase.ROUND_OVER || unoAtRisk == null) {
             throw new IllegalStateException("Nobody to catch.");
@@ -385,6 +404,7 @@ public class Round implements CardEffectContext {
     }
 
     // Clears every hand, then deals one card at a time around the table, HAND_SIZE times.
+    // Requirement 1.3.0: each player is dealt 10 cards.
     private void deal() {
         for (Player player : players) {
             player.getHand().clear();
@@ -405,6 +425,8 @@ public class Round implements CardEffectContext {
     // Applies the card's effect, then checks for a win before moving to the next player.
     // The win check comes after the effect, so a final Draw Two / Wild Draw Four still makes
     // the next player draw, and those cards count toward the winner's points.
+    // Requirement 3.6.0: a Draw Two or Wild Draw Four played as the last card still makes the next player draw.
+    // Requirement 5.1.0: a round ends when a player has no cards left.
     private void resolve(Card card) {
         applyEffect(card);
         if (getCurrentPlayer().getHand().isEmpty()) {
@@ -452,6 +474,7 @@ public class Round implements CardEffectContext {
 
     // Draws from the deck, first refilling it from the discard pile if needed.
     // Returns null when there is nothing left anywhere (every card is in a hand or on top).
+    // Requirement 2.4.0: an empty draw pile is refilled by shuffling the discards, except the top card.
     private Card drawFromDeck() {
         if (deck.isEmpty()) {
             deck.restock(discardPile.refillDeck());
@@ -462,6 +485,7 @@ public class Round implements CardEffectContext {
         return deck.draw();
     }
 
+    // Requirement 2.1.0: legality is checked against the top card and the active color.
     private boolean isLegal(Card card) {
         return moveValidator.isLegalPlay(card, discardPile.getTopCard(), discardPile.getActiveColor());
     }
