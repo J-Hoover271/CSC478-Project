@@ -79,6 +79,7 @@ public class Round implements CardEffectContext {
         deal();
         this.discardPile = new DiscardPile(deck);
         this.phase = RoundPhase.AWAITING_PLAY;
+        pendingEvents.add(new RoundEvent.Flipped(discardPile.getTopCard()));
         pendingEvents.add(new RoundEvent.TurnChanged(getCurrentPlayer()));
     }
 

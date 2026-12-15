@@ -371,6 +371,7 @@ public class Game {
                     case RoundEvent.AwaitingColor e -> listener.onAwaitingColor(e.player());
                     case RoundEvent.AwaitingPlayOrPass e -> listener.onAwaitingPlayOrPass(e.player(), e.drawn());
                     case RoundEvent.ColorChosen e -> listener.onColorChosen(e.player(), e.color());
+                    case RoundEvent.Flipped e -> listener.onTopCardFlipped(e.card());
                 }
             }
         }
