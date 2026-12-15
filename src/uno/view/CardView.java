@@ -67,4 +67,24 @@ public class CardView extends StackPane {
     public Card getCard() {
         return card;
     }
+
+    /**
+     * Returns whether the card's face is showing. A blank card (no card) is never face up.
+     *
+     * @return {@code true} if the card's face is showing
+     */
+    public boolean isFaceUp() {
+        return text != null && text.isVisible();
+    }
+
+    /**
+     * Debug description, e.g. {@code CardView[Red 7, face up]} or {@code CardView[blank]}.
+     */
+    @Override
+    public String toString() {
+        if (card == null) {
+            return "CardView[blank]";
+        }
+        return "CardView[" + card + ", " + (isFaceUp() ? "face up" : "face down") + "]";
+    }
 }

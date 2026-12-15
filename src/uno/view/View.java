@@ -25,6 +25,9 @@ import java.util.List;
 import java.util.Optional;
 
 public class View implements ControllerListener {
+    /** Set to false to stop printing the table to the console while the game runs. */
+    private static final boolean DEBUG = true;
+
     private Stage primaryStage;
     private MainMenu mainMenu = new MainMenu(this);
     private CardTable cardTable;
@@ -60,6 +63,21 @@ public class View implements ControllerListener {
         return controller;
     }
 
+    /**
+     * Debug description: which screen is showing and, during a game, the whole table.
+     */
+    @Override
+    public String toString() {
+        Scene showing = primaryStage == null ? null : primaryStage.getScene();
+        if (showing == null) {
+            return "View[not started]";
+        }
+        if (showing == mainMenu) {
+            return "View[main menu]";
+        }
+        return "View[game]\n" + cardTable;
+    }
+
     private void loadStylesheet(Scene scene) {
         String css = getClass().getResource("styles.css").toExternalForm();
         scene.getStylesheets().add(css);
@@ -69,6 +87,21 @@ public class View implements ControllerListener {
         Label unoLabel = new Label("UNO");
         unoLabel.getStyleClass().add("uno-label");
         return unoLabel;
+    }
+
+    // Prints a one-line debug message when DEBUG is on.
+    private void debugLog(String message) {
+        if (DEBUG) {
+            System.out.println("[debug] " + message);
+        }
+    }
+
+    // Prints a heading followed by the whole table when DEBUG is on.
+    private void debugTable(String heading) {
+        if (DEBUG && cardTable != null) {
+            System.out.println("===== " + heading + " =====");
+            System.out.println(cardTable);
+        }
     }
 
     private void showScene(Scene scene) {
@@ -153,6 +186,8 @@ public class View implements ControllerListener {
         Alert roundOver = new Alert(Alert.AlertType.INFORMATION);
         roundOver.setTitle("Round Over");
         roundOver.setContentText(winner.getName() + " won the round! " + "Points Won: " + pointsWon);
+        debugLog(winner.getName() + " won the round (+" + pointsWon + " points)");
+        debugTable("End of round");
         roundOver.showAndWait();
 
     }
@@ -166,6 +201,7 @@ public class View implements ControllerListener {
             cardView = new CardView(card);
         }
         cardTable.getDiscardView().setTopCard(cardView);
+        debugLog((player == null ? "Starting card flipped" : player.getName() + " played") + ": " + card);
     }
 
     @Override
@@ -186,6 +222,7 @@ public class View implements ControllerListener {
     @Override
     public void updateTurn(Player current) {
         cardTable.setCurrentPlayer(current);
+        debugTable(current.getName() + "'s turn");
     }
 
     @Override

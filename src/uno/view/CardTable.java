@@ -112,6 +112,24 @@ public class CardTable extends Scene {
         return discardView;
     }
 
+    /**
+     * Debug description of the whole table: every seat with its hand, whose turn it is,
+     * and the discard pile, one item per line. Print it with {@code System.out.println(cardTable)}.
+     */
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder("CardTable[\n");
+        for (PlayerView playerView : playerViews) {
+            sb.append("  ").append(playerView).append('\n');
+        }
+        String current = currentPlayerView == null || currentPlayerView.getPlayer() == null
+                ? "none"
+                : currentPlayerView.getPlayer().getName();
+        sb.append("  current turn: ").append(current).append('\n');
+        sb.append("  ").append(discardView).append('\n');
+        return sb.append(']').toString();
+    }
+
     private Button buildQuitButton() {
         Button quitButton = new Button("Quit");
         quitButton.getStyleClass().add("simple-button");

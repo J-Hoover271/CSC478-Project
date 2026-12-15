@@ -18,4 +18,22 @@ public class PileView extends VBox {
         this.getChildren().addAll(cardView, label);
         this.setAlignment(Pos.CENTER);
     }
+
+    /**
+     * Returns the card view currently shown on top of this pile. This is read from the scene
+     * rather than the {@code cardView} field, because {@link DiscardView#setTopCard} replaces it.
+     *
+     * @return the card view on top of the pile
+     */
+    public CardView getTopCardView() {
+        return (CardView) getChildren().getFirst();
+    }
+
+    /**
+     * Debug description, e.g. {@code DiscardView[top=CardView[Red 7, face up]]}.
+     */
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "[top=" + getTopCardView() + "]";
+    }
 }
