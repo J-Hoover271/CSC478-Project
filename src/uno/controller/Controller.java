@@ -11,6 +11,7 @@ import uno.player.Player;
 import uno.rules.ScoreBoard;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Controller implements GameListener, ViewListener {
     private Game game;
@@ -102,7 +103,7 @@ public class Controller implements GameListener, ViewListener {
     // ---------------------------------------------------------
     // View Listener Methods
     // ---------------------------------------------------------
-    public void onNewGameClick(ArrayList<Player> players) {
+    public void onNewGameClick(List<Player> players) {
         view.showNewGameState(players); // view should go first so that it doesn't miss any updates
         game = new Game(players);
         game.addListener(this);
@@ -138,7 +139,7 @@ public class Controller implements GameListener, ViewListener {
         try {
             game.newGame();
             view.hideGameOver();
-            view.showNewGameState();
+            view.showNewGameState(game.getPlayers());
         } catch (Exception e) {
             view.showError(e.getMessage());
         }

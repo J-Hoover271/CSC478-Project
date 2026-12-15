@@ -25,7 +25,7 @@ public class CardView extends StackPane {
 
         this.getChildren().addAll(rectangle);
         this.setOnMouseClicked(e -> {
-            fireCardClick(card);
+            fireEvent(new CardClickedEvent(card));
         });
     }
 

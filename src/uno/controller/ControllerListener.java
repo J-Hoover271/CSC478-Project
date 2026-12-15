@@ -5,6 +5,7 @@ import uno.cards.Card;
 import uno.view.ViewListener;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Receives notifications from a {@link Controller}.
@@ -26,7 +27,7 @@ public interface ControllerListener {
 
     void hideRoundOver();
 
-    void showNewGameState(ArrayList<Player> players);
+    void showNewGameState(List<Player> players);
 
     void showGameOver(Player winner);
 

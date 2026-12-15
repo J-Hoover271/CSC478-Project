@@ -1,5 +1,6 @@
 package uno.view;
 
+import javafx.event.Event;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
@@ -14,6 +15,7 @@ import uno.controller.ControllerListener;
 import uno.player.AIPlayer;
 import uno.player.Player;
 import java.util.ArrayList;
+import java.util.List;
 
 public class View implements ControllerListener {
     private Stage primaryStage;
@@ -66,10 +68,6 @@ public class View implements ControllerListener {
         primaryStage.show();
     }
 
-    public void fireCardClick(Card card) {
-        controller.onClickCard(card);
-    }
-
     // ---------------------------------------
     // ControllerListener methods
     // ---------------------------------------
@@ -89,8 +87,21 @@ public class View implements ControllerListener {
     }
 
     @Override
-    public void showNewGameState(ArrayList<Player> players) {
+    public void showNewGameState(List<Player> players) {
         cardTable = new CardTable(this, players);
+        cardTable.addEventHandler(
+                ViewEvent.CARD_CLICKED,
+                event -> {
+                    Card clickedCard = event.getCard();
+                    controller.onClickCard(clickedCard);
+                }
+        );
+        cardTable.addEventHandler(
+                ViewEvent.DECK_CLICKED,
+                event -> {
+                    controller.onClickDrawPile();
+                }
+        );
         showScene(cardTable);
     }
 
@@ -125,8 +136,7 @@ public class View implements ControllerListener {
     }
 
     public void addCardToHand(Player player, Card card) {
-            //Tells the controller when the user selects a card.
-            playerHand.getChildren().add(displayCard);
+            cardTable.getPlayerView(player).getHandView().addCardToHand(card);
     }
 
     @Override
@@ -152,19 +162,7 @@ public class View implements ControllerListener {
     //Displays updated player's score depending on who won the round.
     @Override
     public void updateScore(Player player, int newScore) {
-
-        if (player == players.get(0)) {
-            humanScore.setText("Score = " + newScore);
-
-        } else if (players.size() > 1 && player == players.get(1)) {
-            topPlayerScore.setText("Score = " + newScore);
-
-        } else if (players.size() > 2 && player == players.get(2)) {
-            leftPlayerScore.setText("Score = " + newScore);
-
-        } else if (players.size() > 3 && player == players.get(3)) {
-            rightPlayerScore.setText("Score = " + newScore);
-        }
+        cardTable.getPlayerView(player).updateScore(newScore);
     }
 
 

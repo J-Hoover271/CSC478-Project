@@ -15,22 +15,21 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import uno.player.AIPlayer;
 import uno.player.Player;
+import uno.view.PlayerView;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class CardTable extends Scene {
-    private HBox playerHand = new HBox(1);
-    private HBox topPlayerHand = new HBox(1);
-    private VBox leftPlayerHand = new VBox(1);
-    private VBox rightPlayerHand = new VBox(1);
-    private Label humanScore = new Label("Score: 0");
-    private Label topPlayerScore = new Label("Score: 0");
-    private Label leftPlayerScore = new Label("Score: 0");
-    private Label rightPlayerScore = new Label("Score: 0");
     private View view;
+    PlayerView top;
+    PlayerView right;
+    PlayerView user;
+    PlayerView left;
 
-    private ArrayList<Player> players;
-    private Player currentPlayer;
+    private List<PlayerView> playerViews;
+    private PlayerView currentPlayerView;
 
     private static final String GAME_RULES = """
         1. 108-card deck, 2 - 4 players, 10 cards dealt per hand.
@@ -47,26 +46,19 @@ public class CardTable extends Scene {
         Face value, Draw Two/Skip/Reverse: 20 points each, Wild/Wild Draw Four: 50 points each
         """;
 
-    public CardTable(View view, ArrayList<Player> players) {
-        this.players = players;
-        currentPlayer = players.getFirst(); // not sure about this
+    public CardTable(View view, List<Player> players) {
+        this.view = view;
         VBox vbox = new VBox(20);
         super(vbox, 1000, 700);
 
-        //Draw Card Deck
-        VBox drawPileVBox = buildPileVBox("Draw Pile"); // adds the event automatically
-        VBox discardPileVBox = buildPileVBox("Discard Pile");
-
-        //Places both decks next to each other in the center.
-        HBox cardPiles = new HBox(70, drawPileVBox, discardPileVBox);
+        HBox cardPiles = new HBox(70, new DeckView(), new DiscardView());
         cardPiles.setAlignment(Pos.CENTER);
 
-        VBox playerArea = buildCenterPlayerArea(playerHand, humanScore, Pos.TOP_CENTER, "You");
-        VBox leftOpponentArea = buildSideOpponentArea(leftPlayerHand, leftPlayerScore, Pos.CENTER_LEFT, "Left Opponent");;
-        VBox topOpponentArea = buildCenterPlayerArea(topPlayerHand, topPlayerScore, Pos.BOTTOM_CENTER, "Top Opponent");
-        VBox rightOpponentArea = buildSideOpponentArea(rightPlayerHand, rightPlayerScore, Pos.CENTER_RIGHT, "Right Opponent");
 
-        BorderPane gameArea = new BorderPane(cardPiles, topOpponentArea, rightOpponentArea, playerArea, leftOpponentArea);
+        BorderPane gameArea = new BorderPane(cardPiles, top, right, user, left);
+
+        currentPlayerView = user; // not sure about this
+
         BorderPane header = buildGameHeader();
 
         Button unoButton = new Button("UNO");
@@ -84,19 +76,29 @@ public class CardTable extends Scene {
         VBox.setVgrow(footer, Priority.NEVER);
     }
 
-    public void setCurrentPlayer(Player current) {
-        currentPlayer = current;
+    private void playerViewsFromPlayers(ArrayList<Player> players) {
+        for (int i = players.size(); i < 4; i++) {
+            players.add(null);
+        }
+
+        user = new PlayerView(players.get(0), PlayerPosition.BOTTOM);
+        left = new PlayerView(players.get(1), PlayerPosition.LEFT);
+        top = new PlayerView(players.get(2), PlayerPosition.TOP);
+        right = new PlayerView(players.get(3), PlayerPosition.RIGHT);
+
+        playerViews = Arrays.asList(user, left, top, right);
     }
 
-    public void newPlayers(int numOpponents) {
-        players = new ArrayList<>();
-        Player human = new Player("User");
-        players.add(human);
-        for (int i = 1; i < numOpponents + 1; i++) {
-            Player AI = new AIPlayer("Opponent" + i);
-            players.add(AI);
+    public void setCurrentPlayer(Player current) {
+        currentPlayerView = getPlayerView(current);
+    }
+
+    public PlayerView getPlayerView(Player player) {
+        for (PlayerView playerView : playerViews) {
+            if (playerView.getPlayer() == null) continue;
+            if (playerView.getPlayer() == player) return playerView;
         }
-        view.getController().onNewGameClick(players);
+        throw new IllegalArgumentException("getPlayerView(Player) must be passed player in playerViews");
     }
 
 
@@ -147,75 +149,5 @@ public class CardTable extends Scene {
         rightSide.setAlignment(Pos.TOP_RIGHT);
         BorderPane.setAlignment(rightSide, Pos.TOP_RIGHT);
         return rightSide;
-    }
-
-    private VBox buildPileVBox(String name) {
-        Rectangle pile = new Rectangle(50, 80);
-        pile.setStroke(Color.BLACK);
-        pile.setStrokeWidth(4);
-        pile.setFill(Color.WHITE);
-
-        if (name == "Draw Pile") {
-            pile.setOnMouseClicked(e -> {
-                // we don't want to send this event if it isn't
-                // the player's turn
-                if (currentPlayer.isHuman()) {
-                    view.getController().onClickDrawPile();
-                }
-            });
-        }
-
-        Label label = new Label(name);
-        label.getStyleClass().add("regular-label");
-
-        VBox vbox = new VBox(10, pile, label);
-        vbox.setAlignment(Pos.CENTER);
-        return vbox;
-    }
-
-    private VBox buildCenterPlayerArea(HBox hand, Label score, Pos position, String playerName) {
-        //Opponent 1 Hand
-        hand.setAlignment(Pos.CENTER);
-        hand.setSpacing(-20);
-
-        //op1 labels
-        Label nameLabel = new Label(playerName);
-        nameLabel.getStyleClass().add("regular-label");
-        score.getStyleClass().add("regular-label");
-
-        VBox labelsVBox = new VBox(5, nameLabel, score);
-        labelsVBox.setAlignment(Pos.CENTER);
-
-        //Opponent 1 section.
-        VBox playerArea = new VBox(10);
-        playerArea.setAlignment(Pos.CENTER);
-
-        if (position == Pos.TOP_CENTER) {
-            playerArea.getChildren().addAll(labelsVBox, hand);
-        } else {
-            playerArea.getChildren().addAll(hand, labelsVBox);
-        }
-
-        return playerArea;
-    }
-
-    private VBox buildSideOpponentArea(VBox hand, Label score, Pos position, String playerName) {
-        // Hand
-        hand.setAlignment(Pos.CENTER);
-        hand.setSpacing(-40);
-
-        // Labels
-        Label nameLabel = new Label(playerName);
-        nameLabel.getStyleClass().add("regular-label");
-        score.getStyleClass().add("regular-label");
-
-        VBox labelsVBox = new VBox(5, nameLabel, score);
-        labelsVBox.setAlignment(Pos.CENTER);
-
-        // section
-        VBox playerArea = new VBox(10, hand, labelsVBox);
-        playerArea.setSpacing(10);
-        playerArea.setAlignment(position);
-        return playerArea;
     }
 }

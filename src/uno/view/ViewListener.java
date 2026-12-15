@@ -5,6 +5,7 @@ import uno.cards.CardColor;
 import uno.player.Player;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Receives notifications from a {@link View}.
@@ -15,7 +16,7 @@ import java.util.ArrayList;
  * All calls are made on the thread that performed the action.
  */
 public interface ViewListener {
-    void onNewGameClick(ArrayList<Player> players);
+    void onNewGameClick(List<Player> players);
 
     void onQuitFromGame();
 
