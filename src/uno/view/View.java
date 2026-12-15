@@ -206,7 +206,31 @@ public class View implements ControllerListener {
 
     @Override
     public void showColorPrompt() {
+        ButtonType red = new ButtonType("Red");
+        ButtonType blue = new ButtonType("Blue");
+        ButtonType yellow = new ButtonType("Yellow");
+        ButtonType green = new ButtonType("Green");
+        Alert colorPrompt = new Alert(Alert.AlertType.CONFIRMATION,
+                "Choose a color",
+                red,
+                blue,
+                yellow,
+                green);
+        Optional<ButtonType> result = colorPrompt.showAndWait();
 
+        result.ifPresent(button -> {
+            CardColor chosen;
+            if (button == red) {
+                chosen = CardColor.RED;
+            } else if (button == blue) {
+                chosen = CardColor.BLUE;
+            } else if (button == yellow) {
+                chosen = CardColor.YELLOW;
+            } else {
+                chosen = CardColor.GREEN;
+            }
+            controller.onClickChooseColor(chosen);
+        });
     }
 
     @Override
